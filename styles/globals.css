@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  /* Premium Human-Crafted Palette (B2B Professional) */
+  --background: #030712;
+  --foreground: #F9FAFB;
+  
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-faded: rgba(37, 99, 235, 0.1);
+  
+  --border: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.1);
+  
+  --card: #0B0F1A;
+  --card-muted: #111827;
+  
+  --radius: 0.875rem;
+  --font-sans: "Inter", ui-sans-serif, system-ui;
+  --font-display: "Outfit", var(--font-sans);
+
+  /* World-Class Physical Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --shadow-glow: 0 0 30px rgba(37, 99, 235, 0.15);
+}
+
+.theme-indigo {
+  --background: #0A0A14;
+  --card: #121220;
+  --primary: #6366F1;
+  --primary-hover: #4F46E5;
+  --primary-faded: rgba(99, 102, 241, 0.1);
+  --border: rgba(99, 102, 241, 0.1);
+  --border-strong: rgba(99, 102, 241, 0.2);
+  --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
+}
+
+.theme-obsidian {
+  --background: #000000;
+  --card: #111111;
+  --primary: #F4F4F5;
+  --primary-hover: #FFFFFF;
+  --primary-faded: rgba(244, 244, 245, 0.05);
+  --border: #27272A;
+  --border-strong: #3F3F46;
+  --shadow-glow: 0 0 30px rgba(244, 244, 245, 0.05);
+}
+
+@theme {
+  --color-primary: var(--primary);
+  --color-surface: var(--card);
+  --color-border-custom: var(--border);
+  
+  --radius-custom: var(--radius);
+  
+  --animate-fade-up: fade-up 0.4s ease-out forwards;
+}
+
+@layer base {
+  body {
+    @apply bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-primary/20;
+    font-family: var(--font-sans), sans-serif;
+    line-height: 1.5;
+    background-image: 
+      radial-gradient(circle at 50% -20%, rgba(37, 99, 235, 0.05), transparent 40%),
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+    background-attachment: fixed;
+  }
+  
+  h1, h2, h3, h4 {
+    @apply font-bold text-white;
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.02em; /* Human-Made Tracking Secret */
+  }
+
+  p, span, label {
+    @apply tracking-tight;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* Intentional Human-Made Components */
+  .premium-card {
+    @apply bg-[var(--card)] border border-white/[0.06] border-t-white/[0.12] border-b-white/[0.04] shadow-inner rounded-[var(--radius)] transition-all duration-300 ease-out shadow-md overflow-hidden;
+  }
+
+  .premium-card:hover {
+    @apply border-white/[0.15] border-t-white/[0.25] border-b-white/[0.08] -translate-y-1 shadow-lg;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center bg-primary text-white px-6 py-2.5 rounded-[var(--radius)] font-bold text-sm transition-all duration-200 border-t-white/20 border-b-black/20 border-x-white/5 shadow-lg hover:bg-[var(--primary-hover)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center bg-white/[0.03] text-white px-6 py-2.5 rounded-[var(--radius)] font-bold text-sm border border-white/[0.06] border-t-white/[0.12] border-b-white/[0.04] shadow-inner transition-all duration-200 hover:bg-white/[0.06] hover:border-white/[0.12] active:scale-95;
+  }
+
+  /* Refined Navigation */
+  .nav-glass {
+    @apply bg-[#030712]/80 backdrop-blur-md sticky top-0 z-50;
+  }
+
+  /* Technical Aesthetics */
+  .indicator-green {
+    @apply text-[11px] font-bold text-emerald-400 bg-emerald-400/5 px-2 py-0.5 rounded-full border border-emerald-400/10;
+  }
+
+  .insight-gradient {
+    @apply border-t-white/30 border-b-black/20 border-x-white/10;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.4), transparent 70%),
+                linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.noise-overlay {
+  @apply fixed inset-0 pointer-events-none opacity-[0.02] mix-blend-overlay z-[100];
+  background-image: url("https://www.transparenttextures.com/patterns/natural-paper.png");
+}

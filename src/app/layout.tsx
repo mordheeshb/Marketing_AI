@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { Inter, Outfit } from "next/font/google";
+import { Toaster } from "react-hot-toast";
+import "../../styles/globals.css";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "SIDAZ-M | AI Marketing Automation",
+  description: "Enterprise-grade AI-powered marketing platform",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${inter.variable} ${outfit.variable} h-full`}>
+      <body className="h-full bg-[#0B0F19] font-sans antialiased text-white selection:bg-primary/30">
+        <Toaster position="top-right" />
+        {children}
+      </body>
+    </html>
+  );
+}
