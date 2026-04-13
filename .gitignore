@@ -51,3 +51,6 @@ next-env.d.ts
 !AGENTS.md
 !CLAUDE.md
 test-output.jpg
+
+# user data store (prototype)
+/data

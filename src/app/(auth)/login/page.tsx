@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { signIn } from "next-auth/react";
 
 const GithubIcon = () => (
   <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
@@ -33,31 +34,29 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate API delay
-    await new Promise((r) => setTimeout(r, 800));
+    try {
+      const result = await signIn("credentials", {
+        redirect: false,
+        email,
+        password,
+      });
 
-    // Simple session persistence for prototype
-    const setSession = (role?: string) => {
-      document.cookie = `sidaz_session=active; path=/; max-age=${60 * 60 * 24}; samesite=lax`;
-      if (role) {
-        document.cookie = `sidaz_role=${role}; path=/; max-age=${60 * 60 * 24}; samesite=lax`;
-      }
-    };
-
-    if (email.toLowerCase() === "admin@sidaz.ai") {
-      if (password === "admin123") {
-        setSession("admin");
-        toast.success("Identity verified. Accessing Admin node.");
-        router.push("/admin/dashboard");
+      if (result?.error) {
+        toast.error("Handshake failed. Invalid credentials.");
       } else {
-        toast.error("Handshake failed. Invalid pass-code.");
-        setIsLoading(false);
+        toast.success("Identity verified. Accessing Node.");
+        router.push("/dashboard");
       }
-    } else {
-      setSession();
-      toast.success("Welcome back, operative.");
-      router.push("/dashboard");
+    } catch (error) {
+      toast.error("Critical error during authentication.");
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+
+  const handleGoogleLogin = () => {
+    signIn("google", { callbackUrl: "/dashboard" });
   };
 
   return (
@@ -180,6 +179,7 @@ export default function LoginPage() {
         <button
           id="login-google"
           type="button"
+          onClick={handleGoogleLogin}
           className="h-14 flex items-center justify-center gap-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/40 text-[10px] font-black uppercase tracking-widest hover:bg-white/[0.08] hover:text-white hover:border-white/[0.14] transition-all shadow-xl"
         >
           <GoogleIcon />
@@ -188,10 +188,13 @@ export default function LoginPage() {
         <button
           id="login-github"
           type="button"
-          className="h-14 flex items-center justify-center gap-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/40 text-[10px] font-black uppercase tracking-widest hover:bg-white/[0.08] hover:text-white hover:border-white/[0.14] transition-all shadow-xl"
+          disabled
+          title="Coming Soon"
+          className="h-14 flex items-center justify-center gap-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-white/15 text-[10px] font-black uppercase tracking-widest cursor-not-allowed shadow-xl relative"
         >
           <GithubIcon />
           GitHub
+          <span className="absolute -top-2 -right-2 text-[7px] bg-white/10 text-white/30 px-1.5 py-0.5 rounded-full border border-white/5">Soon</span>
         </button>
       </div>
 

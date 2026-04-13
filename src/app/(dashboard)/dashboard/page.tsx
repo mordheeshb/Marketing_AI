@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { PLATFORMS } from "@/constants/platforms";
+import SocialHub from "@/components/dashboard/SocialHub";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -174,6 +175,9 @@ export default function Dashboard() {
           );
         })}
       </div>
+
+      {/* ── Social Command Center ── */}
+      <SocialHub />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Content: Channel Health */}

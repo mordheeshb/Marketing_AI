@@ -21,6 +21,16 @@ export async function GET(
 
   try {
     const token = JSON.parse(cookie.value);
+    
+    // Check if token has expired
+    const issuedAt = token.issued_at ?? 0;
+    const expiresIn = token.expires_in ?? 0;
+    const isExpired = expiresIn > 0 && (issuedAt + expiresIn * 1000) < Date.now();
+    
+    if (isExpired) {
+      return NextResponse.json({ connected: false, expired: true });
+    }
+    
     return NextResponse.json({
       connected: true,
       issuedAt: token.issued_at,

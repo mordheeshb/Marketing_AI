@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
-  const session = request.cookies.get('sidaz_session')
-  const role = request.cookies.get('sidaz_role')?.value
+  // ── Session Detection (JWT only — no spoofable plain cookies) ──────────────
+  const session = request.cookies.get('next-auth.session-token') || 
+                  request.cookies.get('__Secure-next-auth.session-token');
+  
   const isAuthPage = request.nextUrl.pathname.startsWith('/login') || 
                     request.nextUrl.pathname.startsWith('/signup') ||
                     request.nextUrl.pathname.startsWith('/forgot-password')
@@ -13,18 +15,13 @@ export function middleware(request: NextRequest) {
                           request.nextUrl.pathname.startsWith('/admin') ||
                           request.nextUrl.pathname.startsWith('/campaigns') ||
                           request.nextUrl.pathname.startsWith('/reports') ||
-                          request.nextUrl.pathname.startsWith('/settings')
-
-  const isAdminPage = request.nextUrl.pathname.startsWith('/admin')
+                          request.nextUrl.pathname.startsWith('/settings') ||
+                          request.nextUrl.pathname.startsWith('/analytics') ||
+                          request.nextUrl.pathname.startsWith('/posts')
 
   // Redirect to login if accessing protected page without session
   if (isProtectedPage && !session) {
     return NextResponse.redirect(new URL('/login', request.url))
-  }
-
-  // Strict check for admin portal
-  if (isAdminPage && role !== 'admin') {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
   // Redirect to dashboard if accessing auth pages with active session
@@ -35,7 +32,6 @@ export function middleware(request: NextRequest) {
   return NextResponse.next()
 }
 
-// See "Matching Paths" below to learn more
 export const config = {
   matcher: [
     '/dashboard/:path*',
@@ -44,6 +40,8 @@ export const config = {
     '/campaigns/:path*',
     '/reports/:path*',
     '/settings/:path*',
+    '/analytics/:path*',
+    '/posts/:path*',
     '/login',
     '/signup',
     '/forgot-password',

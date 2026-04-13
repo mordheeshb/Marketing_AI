@@ -129,11 +129,19 @@ export async function POST(request: NextRequest) {
   }
 
   if (!tokenData?.access_token) {
-    // No token — return mock data (shows preview while not yet connected)
+    // No token — return zeroed data (not connected)
     return NextResponse.json({
       platform,
-      ...getMockMetrics(platform),
-      isSimulated: true, 
+      username: "—",
+      displayName: "Not Connected",
+      followers: 0,
+      following: 0,
+      posts: 0,
+      recentLikes: 0,
+      recentReach: 0,
+      lastPost: "N/A",
+      isSimulated: true,
+      notConnected: true,
     });
   }
 

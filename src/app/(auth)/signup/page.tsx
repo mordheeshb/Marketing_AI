@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mail, Lock, User, ArrowRight, Check } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { signIn } from "next-auth/react";
 
 const GithubIcon = () => (
   <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
@@ -39,9 +40,36 @@ export default function SignupPage() {
       return;
     }
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    toast.success("Account initialized. Access granted.");
-    router.push("/dashboard");
+    
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (res.ok) {
+        toast.success("Account initialized. Authenticating...");
+        // Auto-login after signup
+        await signIn("credentials", {
+          email: formData.email,
+          password: formData.password,
+          callbackUrl: "/dashboard",
+          redirect: true
+        });
+      } else {
+        const data = await res.json();
+        toast.error(data.error || "Initialization failed.");
+      }
+    } catch (error) {
+      toast.error("System connection failure.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleSignup = () => {
+    signIn("google", { callbackUrl: "/dashboard" });
   };
 
   return (
@@ -153,6 +181,7 @@ export default function SignupPage() {
       <div className="grid grid-cols-2 gap-4">
         <button
           type="button"
+          onClick={handleGoogleSignup}
           className="h-12 flex items-center justify-center gap-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/40 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 hover:text-white transition-all shadow-xl"
         >
           <GoogleIcon /> Google

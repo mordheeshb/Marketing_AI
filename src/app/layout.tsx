@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   description: "Enterprise-grade AI-powered marketing platform",
 };
 
+import { AuthProvider } from "@/components/providers/AuthProvider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -26,8 +28,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable} h-full`}>
       <body className="h-full bg-[#0B0F19] font-sans antialiased text-white selection:bg-primary/30">
-        <Toaster position="top-right" />
-        {children}
+        <AuthProvider>
+          <Toaster position="top-right" />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
