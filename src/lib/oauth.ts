@@ -17,7 +17,7 @@ const BASE_URL = () =>
   process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
 
 export function getRedirectUri(platform: Platform): string {
-  return `${BASE_URL()}/api/auth/${platform}/callback`;
+  return `${BASE_URL()}/api/social/${platform}/callback`;
 }
 
 // Cookie names for various storage needs

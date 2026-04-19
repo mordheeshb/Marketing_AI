@@ -2,26 +2,40 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
-  // ── Session Detection (JWT only — no spoofable plain cookies) ──────────────
+  const pathname = request.nextUrl.pathname;
+
+  // 1. Skip middleware for API routes and internal Next.js files
+  if (
+    pathname.startsWith('/api') || 
+    pathname.startsWith('/_next') || 
+    pathname.includes('/favicon.ico')
+  ) {
+    return NextResponse.next()
+  }
+
+  // ── Session Detection ──────────────────────────────────────────────────────
   const session = request.cookies.get('next-auth.session-token') || 
                   request.cookies.get('__Secure-next-auth.session-token');
   
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login') || 
-                    request.nextUrl.pathname.startsWith('/signup') ||
-                    request.nextUrl.pathname.startsWith('/forgot-password')
+  const isAuthPage = pathname.startsWith('/login') || 
+                    pathname.startsWith('/signup') ||
+                    pathname.startsWith('/forgot-password')
 
-  const isProtectedPage = request.nextUrl.pathname.startsWith('/dashboard') || 
-                          request.nextUrl.pathname.startsWith('/create') ||
-                          request.nextUrl.pathname.startsWith('/admin') ||
-                          request.nextUrl.pathname.startsWith('/campaigns') ||
-                          request.nextUrl.pathname.startsWith('/reports') ||
-                          request.nextUrl.pathname.startsWith('/settings') ||
-                          request.nextUrl.pathname.startsWith('/analytics') ||
-                          request.nextUrl.pathname.startsWith('/posts')
+  const isProtectedPage = pathname.startsWith('/dashboard') || 
+                          pathname.startsWith('/create') ||
+                          pathname.startsWith('/admin') ||
+                          pathname.startsWith('/campaigns') ||
+                          pathname.startsWith('/reports') ||
+                          pathname.startsWith('/settings') ||
+                          pathname.startsWith('/analytics') ||
+                          pathname.startsWith('/posts')
 
   // Redirect to login if accessing protected page without session
   if (isProtectedPage && !session) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const loginUrl = new URL('/login', request.url)
+    // Optional: add callback URL
+    // loginUrl.searchParams.set('callbackUrl', pathname)
+    return NextResponse.redirect(loginUrl)
   }
 
   // Redirect to dashboard if accessing auth pages with active session
@@ -34,16 +48,13 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/dashboard/:path*',
-    '/create/:path*',
-    '/admin/:path*',
-    '/campaigns/:path*',
-    '/reports/:path*',
-    '/settings/:path*',
-    '/analytics/:path*',
-    '/posts/:path*',
-    '/login',
-    '/signup',
-    '/forgot-password',
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (handled in middleware directly)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 }

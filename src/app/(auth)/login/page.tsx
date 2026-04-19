@@ -60,24 +60,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* Heading */}
-      <div className="space-y-2">
-        <h1 className="text-3xl font-black text-white tracking-tight uppercase">Authenticate Session</h1>
-        <p className="text-sm text-white/30 font-bold uppercase tracking-widest">
-           Accessing Node Systems Center
+      <div className="space-y-3">
+        <h1 className="text-4xl font-black text-white tracking-tighter uppercase leading-none">Authenticate Session</h1>
+        <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em]">
+           Accessing Node Systems Center / SID_ALPHA_1
         </p>
       </div>
 
       {/* Form */}
-      <form onSubmit={handleLogin} className="space-y-6">
+      <form onSubmit={handleLogin} className="space-y-8">
         {/* Login ID */}
-        <div className="space-y-2.5">
-          <label htmlFor="login-email" className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 pl-1">
+        <div className="space-y-3">
+          <label htmlFor="login-email" className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 pl-1">
             Access Key
           </label>
           <div className="relative group">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 pointer-events-none group-focus-within:text-blue-500 transition-colors" />
+            <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-700 group-focus-within:text-white transition-colors" />
             <input
               id="login-email"
               type="email"
@@ -85,26 +85,26 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@company.ai"
               required
-              className="w-full h-14 pl-12 pr-4 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-sm placeholder:text-white/10 outline-none focus:border-blue-500/50 focus:bg-white/[0.06] focus:ring-4 focus:ring-blue-500/10 transition-all font-medium"
+              className="input-field h-14 pl-14"
             />
           </div>
         </div>
 
         {/* Password */}
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <div className="flex items-center justify-between pl-1">
-            <label htmlFor="login-password" className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+            <label htmlFor="login-password" className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
               Pass-code
             </label>
             <Link
               href="/forgot-password"
-              className="text-[10px] font-black text-blue-500 hover:text-blue-400 uppercase tracking-widest"
+              className="text-[10px] font-black text-zinc-400 hover:text-white uppercase tracking-widest transition-colors"
             >
               Reset?
             </Link>
           </div>
           <div className="relative group">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 pointer-events-none group-focus-within:text-blue-500 transition-colors" />
+            <Lock className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-700 group-focus-within:text-white transition-colors" />
             <input
               id="login-password"
               type={showPassword ? "text" : "password"}
@@ -112,33 +112,31 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
               required
-              className="w-full h-14 pl-12 pr-14 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-sm placeholder:text-white/10 outline-none focus:border-blue-500/50 focus:bg-white/[0.06] focus:ring-4 focus:ring-blue-500/10 transition-all font-medium"
+              className="input-field h-14 pl-14 pr-16"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/60 transition-colors"
+              className="absolute right-6 top-1/2 -translate-y-1/2 text-zinc-700 hover:text-white transition-colors"
             >
-              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
         {/* Remember me */}
-        <div className="flex items-center gap-3 pl-1 cursor-pointer select-none group" onClick={() => setRememberMe(!rememberMe)}>
-          <div className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center transition-all ${
-            rememberMe
-              ? "bg-blue-600 border-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.3)]"
-              : "bg-white/5 border-white/10 group-hover:border-white/20"
+        <div className="flex items-center gap-4 pl-1 cursor-pointer select-none group" onClick={() => setRememberMe(!rememberMe)}>
+          <div className={`w-5 h-5 rounded border transition-all flex items-center justify-center ${
+            rememberMe ? "bg-white border-white" : "bg-black border-zinc-900 group-hover:border-zinc-700"
           }`}>
             {rememberMe && (
-              <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth="4" viewBox="0 0 24 24">
+              <svg className="w-3 h-3 text-black" fill="none" stroke="currentColor" strokeWidth="4" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             )}
           </div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/30 group-hover:text-white/60 transition-colors">
-            Keep active
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600 group-hover:text-zinc-400 transition-colors">
+            Maintain Active Pulse
           </span>
         </div>
 
@@ -147,61 +145,58 @@ export default function LoginPage() {
           id="login-submit"
           type="submit"
           disabled={isLoading}
-          className="group relative w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-[0.3em] transition-all duration-300 active:scale-[0.98] shadow-2xl shadow-blue-600/30 overflow-hidden disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+          className="btn-primary w-full h-14 text-[11px] font-black uppercase tracking-[0.3em]"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
           {isLoading ? (
-            <>
-              <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-              <span>Initializing...</span>
-            </>
+            <div className="flex items-center gap-3">
+               <span className="w-4 h-4 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+               <span>Initializing Auth...</span>
+            </div>
           ) : (
-            <>
-              <span>Authenticate</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </>
+            <div className="flex items-center gap-3">
+               <span>Authenticate</span>
+               <ArrowRight className="w-4 h-4" />
+            </div>
           )}
         </button>
       </form>
 
-      {/* Divider */}
-      <div className="relative pt-4">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-white/[0.06]" />
+      {/* External Gateways */}
+      <div className="space-y-4">
+        <div className="relative py-4">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-zinc-900" />
+          </div>
+          <div className="relative flex justify-center">
+            <span className="bg-[#030712] px-6 text-[9px] font-black uppercase tracking-[0.4em] text-zinc-800">External Gateways</span>
+          </div>
         </div>
-        <div className="relative flex justify-center">
-          <span className="bg-[#030712] px-4 text-[9px] font-black uppercase tracking-[0.4em] text-white/10">External Gateways</span>
-        </div>
-      </div>
 
-      {/* Social Login */}
-      <div className="grid grid-cols-2 gap-4">
-        <button
-          id="login-google"
-          type="button"
-          onClick={handleGoogleLogin}
-          className="h-14 flex items-center justify-center gap-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/40 text-[10px] font-black uppercase tracking-widest hover:bg-white/[0.08] hover:text-white hover:border-white/[0.14] transition-all shadow-xl"
-        >
-          <GoogleIcon />
-          Google
-        </button>
-        <button
-          id="login-github"
-          type="button"
-          disabled
-          title="Coming Soon"
-          className="h-14 flex items-center justify-center gap-3 rounded-xl bg-white/[0.02] border border-white/[0.05] text-white/15 text-[10px] font-black uppercase tracking-widest cursor-not-allowed shadow-xl relative"
-        >
-          <GithubIcon />
-          GitHub
-          <span className="absolute -top-2 -right-2 text-[7px] bg-white/10 text-white/30 px-1.5 py-0.5 rounded-full border border-white/5">Soon</span>
-        </button>
+        <div className="grid grid-cols-2 gap-4">
+          <button
+            id="login-google"
+            type="button"
+            onClick={handleGoogleLogin}
+            className="btn-secondary h-12 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-3"
+          >
+            <GoogleIcon />
+            Google
+          </button>
+          <button
+            id="login-github"
+            type="button"
+            className="btn-ghost h-12 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-3 !cursor-not-allowed opacity-40"
+          >
+            <GithubIcon />
+            GitHub
+          </button>
+        </div>
       </div>
 
       {/* Footer link */}
-      <p className="text-center text-[10px] font-black uppercase tracking-[0.2em] text-white/20 pt-4">
+      <p className="text-center text-[10px] font-black uppercase tracking-[0.2em] text-zinc-700 pt-4">
         New operative?{" "}
-        <Link href="/signup" className="text-blue-500 hover:text-white transition-colors">
+        <Link href="/signup" className="text-white hover:text-zinc-400 border-b border-zinc-900 pb-0.5 transition-all">
           Initialize Access
         </Link>
       </p>

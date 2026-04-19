@@ -27,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable} h-full`}>
-      <body className="h-full bg-[#0B0F19] font-sans antialiased text-white selection:bg-primary/30">
+      <body className="h-full bg-[var(--background)] text-[var(--foreground)] font-sans antialiased selection:bg-primary/20">
         <AuthProvider>
           <Toaster position="top-right" />
           {children}

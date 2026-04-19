@@ -1,16 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useGenerator } from "@/hooks/useGenerator";
-import {
-  Sparkles, Image as ImageIcon, FileText, Send, Calendar,
-  RefreshCw, Cpu, Copy, Coffee, ShoppingBag,
-  Smile, Car, DollarSign, Briefcase, Zap, Home, Clock,
-  Globe, ScanEye, Brain, Gauge, Loader2, Camera, AlertCircle, MonitorPlay, Film, Clapperboard,
-} from "lucide-react";
 import { toast } from "react-hot-toast";
+import { motion, AnimatePresence } from "framer-motion";
+import { Check, ArrowRight, ArrowLeft, Loader2, Sparkles, Cpu, Globe, Rocket, TrendingUp, Zap, Target } from "lucide-react";
 
-// ─── ✦ Shared UI Components ───────────────────────────────────────────────────
+// ─── Shared UI Components ───────────────────────────────────────────────────
 
 function SettingsModal({ isOpen, onClose, title, children, footer }: {
   isOpen: boolean; onClose: () => void; title: string;
@@ -18,11 +14,12 @@ function SettingsModal({ isOpen, onClose, title, children, footer }: {
 }) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <div className="premium-card w-full max-w-md p-8 space-y-6 animate-in fade-in zoom-in-95 duration-300 border-white/10 shadow-[0_40px_100px_rgba(0,0,0,0.5)]">
-        <h3 className="text-xl font-black text-white tracking-tight uppercase">{title}</h3>
-        <div>{children}</div>
-        <div className="pt-6 border-t border-white/5 flex justify-end gap-4">{footer}</div>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-md p-4 animate-in fade-in duration-300">
+      <div className="industrial-card w-full max-w-md p-10 !bg-[#0f172a]/95 border border-white/5 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#6366f1] to-transparent opacity-50" />
+        <h3 className="text-sm font-bold text-white uppercase tracking-widest border-b border-white/5 pb-4 m-0">{title}</h3>
+        <div className="py-6">{children}</div>
+        <div className="pt-6 border-t border-white/5 flex justify-end gap-3">{footer}</div>
       </div>
     </div>
   );
@@ -30,24 +27,65 @@ function SettingsModal({ isOpen, onClose, title, children, footer }: {
 
 function LoadingCard({ label, sub }: { label: string; sub?: string }) {
   return (
-    <div className="h-64 bg-white/[0.02] border border-white/5 rounded-2xl flex flex-col items-center justify-center gap-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent opacity-50" />
-      <div className="w-20 h-20 relative">
-        <div className="absolute inset-0 rounded-full border-2 border-primary/10 animate-[spin_3s_linear_infinite]" />
-        <div className="absolute inset-2 rounded-full border-2 border-t-primary/40 animate-[spin_2s_linear_infinite]" />
-        <div className="absolute inset-4 rounded-full border border-primary/20 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <Cpu className="w-7 h-7 text-primary animate-pulse" />
-        </div>
-      </div>
-      <div className="space-y-1.5 text-center relative z-10">
-        <p className="text-[10px] tracking-[0.3em] uppercase text-primary font-black animate-pulse">{label}</p>
-        <p className="text-[9px] text-white/20 uppercase font-bold tracking-widest">{sub ?? "Initialising Neural Nodes..."}</p>
+    <div className="h-64 bg-black/20 border border-white/5 rounded-xl flex flex-col items-center justify-center gap-4 relative overflow-hidden">
+      <div className="w-12 h-12 border-2 border-white/10 border-t-orange-500 rounded-full animate-spin" />
+      <div className="space-y-1 text-center">
+        <p className="text-xs tracking-widest uppercase text-white font-bold">{label}</p>
+        <p className="text-[10px] text-gray-400 font-medium uppercase tracking-tighter">{sub ?? "Processing sequence..."}</p>
       </div>
     </div>
   );
 }
 
+// ─── Step Indicator Component ────────────────────────────────────────────────
 
+function StepIndicator({ currentStep }: { currentStep: number }) {
+  const steps = [
+    { title: "Identity", icon: <Cpu className="w-4 h-4" /> },
+    { title: "Strategy", icon: <Globe className="w-4 h-4" /> },
+    { title: "Synthesis", icon: <Sparkles className="w-4 h-4" /> },
+    { title: "Broadcast", icon: <Rocket className="w-4 h-4" /> },
+  ];
+
+  return (
+    <div className="w-full max-w-3xl mx-auto mb-20">
+      <div className="relative flex items-center justify-between">
+        {/* Background line behind circles only */}
+        <div className="absolute top-5 left-0 w-full h-[1px] bg-zinc-800 z-0" />
+        
+        {steps.map((s, i) => {
+          const stepNum = i + 1;
+          const isActive = currentStep === stepNum;
+          const isCompleted = currentStep > stepNum;
+
+          return (
+            <div key={s.title} className="relative z-10 flex flex-col items-center group">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-500 relative ${
+                isActive ? "bg-white border-white text-black shadow-[0_0_30px_rgba(255,255,255,0.2)] scale-110" : 
+                isCompleted ? "bg-[#6366f1] border-[#6366f1] text-white" : 
+                "bg-[#020617] border-zinc-800 text-zinc-600"
+              }`}>
+                {isCompleted ? <Check className="w-5 h-5" /> : s.icon}
+                
+                {isActive && (
+                  <div className="absolute -inset-1 border border-white/20 rounded-full animate-ping opacity-20 duration-[2000ms]" />
+                )}
+              </div>
+              
+              <div className="absolute top-14 whitespace-nowrap">
+                <span className={`text-[9px] font-black uppercase tracking-[0.25em] transition-colors duration-300 ${
+                  isActive ? "text-white" : "text-zinc-600"
+                }`}>
+                  {s.title}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ✦ Main Create Page
@@ -55,14 +93,19 @@ function LoadingCard({ label, sub }: { label: string; sub?: string }) {
 
 export default function CreatePage() {
   const {
-    productName, audience, platform, tone, taxonomy, storyContext, language, imageContext,
-    brandLogo, primaryColor, secondaryColor,
+    productName, platform, tone, taxonomy, storyContext, language, imageContext, audience,
+    brandLogo, primaryColor, secondaryColor, archetype,
+    campaignId, campaigns, selectCampaign,
+    trendingTopics, selectedTrend, fetchTrends, selectTrend,
+    activeStep, setActiveStep,
+
+
     isGenerating, generatedContent,
-    isGeneratingPoster, generatedPoster, posterError,
-    isGeneratingVideo, generatedVideo, videoError, videoTaskId, finalVideoUrl, videoProgress,
+    isGeneratingPoster, generatedPoster,
+    isGeneratingVideo, generatedVideo, videoTaskId, finalVideoUrl, videoProgress,
     setField,
     startGeneration, generatePoster, generateVideo, pollVideoStatus,
-    resetPoster, resetVideo,
+    resetVideo,
   } = useGenerator();
 
   const [activeTab, setActiveTab] = useState<"text" | "image" | "video">("text");
@@ -71,80 +114,86 @@ export default function CreatePage() {
   const [isDeploying, setIsDeploying] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
-  const [imgError, setImgError] = useState(false);
   
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => { 
+    setMounted(true); 
+    fetchTrends();
+  }, []);
 
-  // ── Event Handlers ──────────────────────────────────────────────────────────
 
   const handleGenerate = async () => {
     if (!productName?.trim()) return toast.error("Enter a subject.");
+    setActiveTab("text");
     const ok = await startGeneration();
-    if (ok) toast.success("NEURAL CAPTION READY");
-    else handleError("TEXT SYNTHESIS FAILED", "Check your configuration.");
+
+    if (ok) toast.success("Draft synthesized.");
+    else toast.error("Synthesis failed.");
   };
 
   const handleGeneratePoster = async () => {
     if (!productName?.trim()) return toast.error("Enter a subject.");
+    setActiveTab("image");
+    setImgLoaded(false); // Reset load state for new generation
     const ok = await generatePoster();
-    if (ok) toast.success("VISUAL ASSET SYNTHESIZED");
-    else handleError("IMAGE GENERATION FAILED", "Rendering error.");
-  };
-
-
-  const handleError = (label: string, err: string | null) => {
-    toast.error(`${label}: ${err || "Unknown Error"}`);
+    if (ok) toast.success("Asset rendered.");
+    else toast.error("Rendering failed.");
   };
 
   const handleDeploy = async (status: "Published" | "Scheduled" = "Published") => {
-    if (!productName || !generatedContent) return toast.error("Generate content first.");
+    if (!productName || !generatedContent || typeof generatedContent !== 'object') return toast.error("Generate content first.");
+    
+    const finalContent = generatedContent.hashtags?.length 
+      ? `${generatedContent.caption}\n\n${generatedContent.hashtags.map((t: string) => `#${t}`).join(" ")}`
+      : generatedContent.caption;
+
     setIsDeploying(true);
     try {
       const res = await fetch("/api/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: productName, platform, content: generatedContent.caption,
+          title: productName, 
+          platform, 
+          content: finalContent,
           imageUrl: generatedPoster?.url || generatedContent.imageUrl,
-          status, scheduledDate: status === "Scheduled" ? scheduledDate : null,
+          campaignId,
+          status, 
+          scheduledDate: status === "Scheduled" ? scheduledDate : null,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       const existing = JSON.parse(localStorage.getItem("sidaz_local_posts") || "[]");
       localStorage.setItem("sidaz_local_posts", JSON.stringify([data.post, ...existing]));
-      toast.success(data.message.toUpperCase());
+      toast.success("Broadcast successful.");
       if (status === "Scheduled") setIsModalOpen(false);
     } catch (err: any) {
-      toast.error(err.message.toUpperCase());
+      toast.error("Handshake failed.");
     } finally {
       setIsDeploying(false);
     }
   };
 
-  const copy = (text: string) => { navigator.clipboard.writeText(text); toast.success("COPIED"); };
+  const copy = (text: string) => { navigator.clipboard.writeText(text); toast.success("Copied."); };
 
-  // ── Video Handling ──
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    // Stop polling if taskId is gone or status is final
     const stopPolling = () => {
       if (pollingRef.current) {
         clearInterval(pollingRef.current);
         pollingRef.current = null;
       }
     };
-
     if (videoTaskId && (videoProgress < 100)) {
-      stopPolling(); // Clear existing before starting new
+      stopPolling();
       pollingRef.current = setInterval(async () => {
         const result = await pollVideoStatus();
         if (result === "done") {
-          toast.success("🎬 VIDEO READY");
+          toast.success("Final render ready.");
           stopPolling();
         } else if (result === "failed") {
-          toast.error("Video failed (Check account credits)");
+          toast.error("Encoding failed.");
           stopPolling();
         }
       }, 5000);
@@ -154,473 +203,542 @@ export default function CreatePage() {
 
   const handleGenerateVideo = async () => {
     if (!productName?.trim()) return toast.error("Enter a subject.");
+    setActiveTab("video");
     resetVideo();
     const ok = await generateVideo();
-    if (ok) toast.success("🎬 SCENES READY · Polling Runway...");
-    else handleError("VIDEO FAILED", "Is Runway API active?");
+    if (ok) toast.success("Sequence processing...");
+    else toast.error("Video node failed.");
   };
 
-  const handleRefineImage = () => {
-    if (!generatedPoster) return;
-    // Don't just append, allow clean starting point for refinement
-    setField("imageContext", "Refine my image: ");
-    toast.success("REFINEMENT MODE ACTIVE — describe your changes.");
-    // Scroll to the config area
-    const configArea = document.getElementById("creative-config");
-    if (configArea) configArea.scrollIntoView({ behavior: "smooth" });
-  };
+  if (!mounted) return null;
 
-  if (!mounted) return (
-    <div className="h-screen flex items-center justify-center">
-      <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-    </div>
-  );
-
-  // ── Config Data ─────────────────────────────────────────────────────────────
   const categories = [
-    { id: "Software / Tech", icon: Zap, label: "Software" }, { id: "Food & Beverage", icon: Coffee, label: "Food" },
-    { id: "Health & Beauty", icon: Smile, label: "Beauty" }, { id: "Fashion / Apparel", icon: ShoppingBag, label: "Fashion" },
-    { id: "Real Estate", icon: Home, label: "Real Estate" }, { id: "Automotive", icon: Car, label: "Auto" },
-    { id: "Financial Services", icon: DollarSign, label: "Finance" }, { id: "Other", icon: Briefcase, label: "Other" },
+    { id: "Software / Tech", label: "Software" }, { id: "Food & Beverage", label: "Food" },
+    { id: "Health & Beauty", label: "Beauty" }, { id: "Fashion / Apparel", label: "Fashion" },
+    { id: "Real Estate", label: "Real Estate" }, { id: "Automotive", label: "Auto" },
+    { id: "Financial Services", label: "Finance" }, { id: "Other", label: "Other" },
   ];
 
-  const tabs = [
-    { id: "text",  label: "Creative Copy", icon: FileText,  locked: false },
-    { id: "image", label: "Visual Asset",  icon: ImageIcon,  locked: false },
-    { id: "video", label: "Video Engine",  icon: Film,       locked: false },
-  ];
+  const nextStep = () => {
+    if (activeStep === 1 && (!brandLogo || !primaryColor)) {
+      return toast.error("Define brand identity first.");
+    }
+    if (activeStep === 2 && !productName) {
+      return toast.error("Define target architecture first.");
+    }
+    setActiveStep(Math.min(activeStep + 1, 4));
+  };
+
+  const prevStep = () => setActiveStep(Math.max(activeStep - 1, 1));
 
   return (
-    <div className="space-y-12 pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-
-        {/* ── Configuration Panel ── */}
-        <div className="premium-card p-10 lg:sticky lg:top-24 border-white/5 bg-gradient-to-b from-white/[0.04] to-transparent shadow-2xl">
-          <div className="space-y-1.5 mb-10 border-l-2 border-primary/30 pl-5">
-            <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">Configuration</h3>
-            <p className="text-lg font-black text-white tracking-tight uppercase leading-none">Creative Synthesis Node</p>
-          </div>
-
-          <div className="space-y-8">
-            {/* Subject */}
-            <div className="space-y-2.5">
-              <label className="text-[10px] font-black text-white/20 tracking-[0.15em] uppercase pl-1">Subject Name</label>
-              <input className="w-full bg-black/40 border border-white/5 rounded-xl h-14 px-5 text-white text-sm outline-none focus:border-primary/40 transition-all font-medium placeholder:text-white/10"
-                placeholder="Product, brand or campaign..." value={productName} onChange={(e) => setField("productName", e.target.value)} />
-            </div>
-
-            {/* Platform + Tone */}
-            <div className="grid grid-cols-2 gap-5">
-              <div className="space-y-2.5">
-                <label className="text-[10px] font-black text-white/20 tracking-[0.15em] uppercase pl-1">Platform</label>
-                <select className="w-full px-5 h-14 rounded-xl border border-white/5 bg-black/40 text-white text-sm outline-none appearance-none" value={platform} onChange={(e) => setField("platform", e.target.value)}>
-                  {["Instagram", "LinkedIn", "Twitter", "Facebook", "TikTok", "YouTube"].map(p => <option key={p}>{p}</option>)}
-                </select>
-              </div>
-              <div className="space-y-2.5">
-                <label className="text-[10px] font-black text-white/20 tracking-[0.15em] uppercase pl-1">Tone</label>
-                <select className="w-full px-5 h-14 rounded-xl border border-white/5 bg-black/40 text-white text-sm outline-none appearance-none" value={tone} onChange={(e) => setField("tone", e.target.value)}>
-                  {["Professional", "Friendly", "Witty", "Urgent"].map(t => <option key={t}>{t}</option>)}
-                </select>
-              </div>
-            </div>
-
-            {/* Categories */}
-            <div className="space-y-3">
-              <label className="text-[10px] font-black text-white/20 tracking-[0.15em] uppercase pl-1">Product Category</label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {categories.map((cat) => {
-                  const CatIcon = cat.icon;
-                  const isActive = taxonomy === cat.id;
-                  return (
-                    <button key={cat.id} onClick={() => setField("taxonomy", cat.id)}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all gap-2 group/cat ${isActive ? "bg-primary/20 border-primary/40 text-primary shadow-[0_0_20px_rgba(0,102,255,0.15)] scale-[1.02]" : "bg-black/40 border-white/5 text-white/30 hover:border-white/10 hover:text-white/60"}`}>
-                      <CatIcon className={`w-4 h-4 ${isActive ? "text-primary" : "group-hover/cat:text-primary transition-colors"}`} />
-                      <span className="text-[8px] font-black uppercase tracking-widest">{cat.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Brand Identity — NEW 🔥 */}
-            <div className="space-y-6 p-6 bg-white/[0.04] border border-white/5 rounded-2xl">
-              <div className="flex items-center justify-between">
-                <label className="text-[10px] font-black text-primary tracking-[0.2em] uppercase flex items-center gap-2">
-                  <MonitorPlay className="w-3.5 h-3.5" /> Brand Identity
-                </label>
-                {brandLogo && (
-                  <button onClick={() => setField("brandLogo", "")} className="text-[8px] font-black text-white/20 uppercase hover:text-white transition-all">Clear</button>
-                )}
-              </div>
-              
-              <div className="flex gap-6 items-center">
-                {/* Logo Upload */}
-                <div className="relative group w-20 h-20 rounded-2xl bg-black/40 border-2 border-dashed border-white/5 flex items-center justify-center overflow-hidden hover:border-primary/40 transition-all cursor-pointer">
-                  {brandLogo ? (
-                    <img src={brandLogo} className="w-full h-full object-contain p-2" alt="Logo" />
-                  ) : (
-                    <div className="flex flex-col items-center gap-1.5 opacity-20 group-hover:opacity-60 transition-all">
-                      <Camera className="w-5 h-5" />
-                      <span className="text-[7px] font-black uppercase">Logo</span>
-                    </div>
-                  )}
-                  <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      const reader = new FileReader();
-                      reader.onload = (ev) => setField("brandLogo", ev.target?.result as string);
-                      reader.readAsDataURL(file);
-                    }
-                  }} />
-                </div>
-
-                {/* Color Palette */}
-                <div className="flex-1 grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-[8px] font-black text-white/20 uppercase tracking-widest pl-1">Primary</label>
-                    <div className="flex items-center gap-3 bg-black/40 border border-white/5 rounded-xl px-3 h-12">
-                      <input type="color" value={primaryColor} onChange={(e) => setField("primaryColor", e.target.value)} className="w-6 h-6 rounded-lg bg-transparent border-none cursor-pointer" />
-                      <span className="text-[9px] font-mono text-white/60 uppercase">{primaryColor}</span>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[8px] font-black text-white/20 uppercase tracking-widest pl-1">Secondary</label>
-                    <div className="flex items-center gap-3 bg-black/40 border border-white/5 rounded-xl px-3 h-12">
-                      <input type="color" value={secondaryColor} onChange={(e) => setField("secondaryColor", e.target.value)} className="w-6 h-6 rounded-lg bg-transparent border-none cursor-pointer" />
-                      <span className="text-[9px] font-mono text-white/60 uppercase">{secondaryColor}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Language */}
-            <div className="space-y-2.5">
-              <label className="text-[10px] font-black text-white/20 tracking-[0.15em] uppercase pl-1 flex items-center gap-2">
-                <Globe className="w-3 h-3 text-primary/60" /> Output Language
-              </label>
-              <select className="w-full px-5 h-14 rounded-xl border border-white/5 bg-black/40 text-white text-sm outline-none appearance-none" value={language} onChange={(e) => setField("language", e.target.value)}>
-                <option value="auto">🌐 Auto-Detect</option>
-                <option value="English">🇬🇧 English</option>
-                <option value="Arabic">🇸🇦 Arabic (العربية)</option>
-                <option value="French">🇫🇷 French (Français)</option>
-                <option value="Spanish">🇪🇸 Spanish (Español)</option>
-                <option value="German">🇩🇪 German (Deutsch)</option>
-                <option value="Hindi">🇮🇳 Hindi (हिन्दी)</option>
-                <option value="Portuguese">🇧🇷 Portuguese (Português)</option>
-                <option value="Japanese">🇯🇵 Japanese (日本語)</option>
-                <option value="Chinese (Simplified)">🇨🇳 Chinese (简体中文)</option>
-                <option value="Italian">🇮🇹 Italian (Italiano)</option>
-              </select>
-            </div>
-
-
-            {/* Human Resonance Layer */}
-            <div className="space-y-2.5">
-              <label className="text-[10px] font-black text-primary tracking-[0.2em] uppercase flex items-center gap-2 pl-1">
-                <Sparkles className="w-3 h-3" /> Human Resonance Layer
-              </label>
-              <textarea
-                className="w-full p-5 rounded-xl border border-primary/20 bg-primary/[0.03] text-white text-sm min-h-[100px] outline-none focus:border-primary/50 transition-all resize-none placeholder:text-white/10 font-medium"
-                placeholder="Add a real-life story to bypass 'AI-isms'..."
-                value={storyContext} onChange={(e) => setField("storyContext", e.target.value)}
-              />
-            </div>
-
-            {/* Visual Alignment - THE USER WISH NODE 🔥 */}
-            <div className="space-y-4 p-6 bg-primary/[0.02] border border-primary/10 rounded-2xl relative overflow-hidden group/wish">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-[60px] rounded-full pointer-events-none group-hover/wish:bg-primary/10 transition-all duration-700" />
-              <label className="text-[10px] font-black text-primary tracking-[0.2em] uppercase flex items-center gap-2 pl-1">
-                <ScanEye className="w-3.5 h-3.5" /> Visual Asset Wishes
-              </label>
-              <textarea
-                className="w-full bg-black/40 border border-primary/10 rounded-xl p-5 text-white text-sm min-h-[120px] outline-none focus:border-primary/40 transition-all font-medium placeholder:text-white/10 relative z-10 resize-none leading-relaxed"
-                placeholder="Describe your perfect image: e.g. 'A futuristic glass bottle floating in a neon-lit rain forest, 8k resolution, cinematic lighting'..."
-                value={imageContext} onChange={(e) => setField("imageContext", e.target.value)}
-              />
-              <p className="text-[8px] font-black text-white/20 uppercase tracking-widest pl-1">Your wishes will be translated into cinematic prompts by the Creative Director AI.</p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="space-y-4 pt-4 border-t border-white/5">
-              <button onClick={handleGenerate} disabled={isGenerating}
-                className="group relative w-full h-16 bg-primary text-black text-xs font-black tracking-[0.2em] uppercase rounded-xl transition-all hover:scale-[1.01] active:translate-y-1 shadow-lg disabled:opacity-60">
-                <span className="relative z-10 flex items-center justify-center gap-2">
-                  {isGenerating ? <><Loader2 className="w-4 h-4 animate-spin" /> Synthesizing...</> : <><Sparkles className="w-4 h-4" /> Launch Text Synthesis</>}
-                </span>
-              </button>
-              <div className="grid grid-cols-2 gap-3">
-                <button onClick={handleGeneratePoster} disabled={isGeneratingPoster}
-                  className="h-14 bg-primary/10 border border-primary/20 rounded-xl text-[9px] font-black uppercase tracking-widest text-primary hover:bg-primary/20 transition-all flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(0,102,255,0.1)]">
-                  {isGeneratingPoster ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                  {isGeneratingPoster ? "Synthesizing..." : "Generate Perfect Image"}
-                </button>
-                <button onClick={handleGenerateVideo} disabled={isGeneratingVideo}
-                  className="h-14 bg-white/[0.03] border border-white/5 rounded-xl text-[9px] font-black uppercase tracking-widest text-white/50 hover:text-white hover:bg-white/10 transition-all flex items-center justify-center gap-1.5">
-                  {isGeneratingVideo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Film className="w-3.5 h-3.5" />}
-                  {isGeneratingVideo ? "Processing..." : "Launch Video Engine"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Output Panel ── */}
-        <div className="space-y-0">
-          {/* Tab Switcher */}
-          <div className="flex items-center gap-1 border border-white/5 rounded-2xl p-1.5 bg-white/[0.02] mb-8">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button key={tab.id} onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex-1 flex items-center justify-center gap-2 h-12 rounded-xl text-[10px] font-black uppercase tracking-[0.15em] transition-all ${activeTab === tab.id ? "bg-white/10 text-white shadow-inner" : "text-white/30 hover:text-white"}`}>
-                  <Icon className="w-3.5 h-3.5" /> {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* ── TEXT TAB ── */}
-          {activeTab === "text" && (
-            <div className="space-y-8">
-              {isGenerating ? <LoadingCard label="Synthesizing Intelligence..." /> : !generatedContent ? (
-                <div className="h-64 border border-dashed border-white/5 rounded-[32px] flex flex-col items-center justify-center p-8 text-center bg-white/[0.01]">
-                  <FileText className="w-10 h-10 text-white/5 mb-4" />
-                  <p className="text-[10px] font-black text-white/10 uppercase tracking-[0.3em]">Configure & Launch Synthesis</p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="premium-card p-0 overflow-hidden border-white/5 bg-[#111827] shadow-3xl animate-in fade-in slide-in-from-right-10 duration-700">
-                    <div className="p-10 space-y-8">
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-1">
-                          <h4 className="text-[9px] font-black text-[#00FFCD] uppercase tracking-[0.3em]">Verified Narrative</h4>
-                          <h4 className="text-[16px] font-black text-white uppercase tracking-tight">Handcrafted Synthesis</h4>
-                        </div>
-                        <button className="w-12 h-12 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-white/30 hover:text-white transition-all" onClick={() => copy(generatedContent.caption)}>
-                          <Copy className="w-4 h-4" />
-                        </button>
-                      </div>
-                      {/* NLP Signals */}
-                      {generatedContent.resonanceSignals && (
-                        <div className="flex flex-wrap gap-2">
-                          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-full">
-                            <Brain className="w-2.5 h-2.5 text-primary" />
-                            <span className="text-[8px] font-black text-primary/80 uppercase tracking-widest">{generatedContent.resonanceSignals.emotion}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#00FFCD]/10 border border-[#00FFCD]/20 rounded-full">
-                            <Gauge className="w-2.5 h-2.5 text-[#00FFCD]" />
-                            <span className="text-[8px] font-black text-[#00FFCD]/80 uppercase tracking-widest">{generatedContent.resonanceSignals.intent}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/5 border border-white/10 rounded-full">
-                            <span className="text-[8px] font-black text-white/40 uppercase tracking-widest">{generatedContent.resonanceSignals.audienceStyle}</span>
-                          </div>
-                        </div>
-                      )}
-                      <p className="text-[15px] font-medium leading-[1.7] text-white/90 selection:bg-[#00FFCD]/30">{generatedContent.caption}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {generatedContent.hashtags.map(t => <span key={t} className="px-3 py-1 bg-white/[0.02] border border-white/5 rounded-lg text-[9px] font-black text-white/20 uppercase tracking-widest">{t}</span>)}
-                      </div>
-                    </div>
-
-                    <div className="px-10 pb-10 grid grid-cols-2 gap-5">
-                      <button onClick={() => setIsModalOpen(true)} className="h-16 rounded-2xl border border-white/5 bg-white/[0.02] text-white/40 text-[10px] font-black uppercase tracking-widest hover:bg-white/5 transition-all flex items-center justify-center gap-3">
-                        <Calendar className="w-4 h-4 text-primary" /> Schedule Job
-                      </button>
-                      <button onClick={() => handleDeploy("Published")} disabled={isDeploying}
-                        className="h-16 rounded-2xl bg-[#00FFCD] text-black text-[10px] font-black uppercase tracking-[0.2em] shadow-[0_15px_40px_rgba(0,255,205,0.25)] hover:scale-[1.02] transition-all flex items-center justify-center gap-3">
-                        {isDeploying ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                        Deploy Stream
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ── IMAGE TAB ── */}
-          {activeTab === "image" && (
-            <div className="space-y-8">
-              {/* Brand Asset Review */}
-              {(brandLogo || primaryColor) && (
-                <div className="flex items-center gap-6 p-6 bg-white/[0.02] border border-white/5 rounded-[32px] animate-in slide-in-from-top-4 duration-500">
-                  <div className="space-y-2 flex-1">
-                    <p className="text-[9px] font-black text-white/20 uppercase tracking-[0.2em] pl-1">Source Palette</p>
-                    <div className="flex gap-2">
-                       <div className="w-10 h-10 rounded-xl border border-white/10" style={{ backgroundColor: primaryColor }} />
-                       <div className="w-10 h-10 rounded-xl border border-white/10" style={{ backgroundColor: secondaryColor }} />
-                       <div className="flex-1 bg-black/40 rounded-xl border border-white/5 px-4 flex items-center">
-                         <span className="text-[10px] font-mono text-white/40 uppercase">{primaryColor} / {secondaryColor}</span>
-                       </div>
-                    </div>
-                  </div>
-                  {brandLogo && (
-                    <div className="space-y-2">
-                      <p className="text-[9px] font-black text-white/20 uppercase tracking-[0.2em] text-right pr-1">Brand Anchor</p>
-                      <div className="w-20 h-10 bg-black/40 rounded-xl border border-white/5 flex items-center justify-center p-2">
-                        <img src={brandLogo} className="h-full object-contain" alt="Current Logo" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {isGeneratingPoster ? <LoadingCard label="Synthesizing Visuals..." sub="Stability AI Core · Generating..." /> : !generatedPoster ? (
-                <div className="h-96 border border-dashed border-white/5 rounded-[40px] flex flex-col items-center justify-center p-8 text-center bg-white/[0.01]">
-                  <ImageIcon className="w-12 h-12 text-white/5 mb-4" />
-                  <p className="text-[10px] font-black text-white/10 uppercase tracking-[0.3em]">Click &ldquo;Image&rdquo; to Start</p>
-                </div>
-              ) : (
-                <div className="premium-card p-0 overflow-hidden border-white/5 shadow-3xl bg-[#111827] animate-in zoom-in-95 duration-1000">
-                  <div className="relative group aspect-square bg-black">
-                    {!imgLoaded && !imgError && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black z-10">
-                        <div className="w-16 h-16 relative">
-                          <div className="absolute inset-0 rounded-full border-2 border-primary/10 animate-[spin_3s_linear_infinite]" />
-                          <div className="absolute inset-2 rounded-full border-2 border-t-primary/40 animate-[spin_2s_linear_infinite]" />
-                          <div className="absolute inset-4 rounded-full border border-primary/20 flex items-center justify-center bg-black/40">
-                            <ImageIcon className="w-5 h-5 text-primary animate-pulse" />
-                          </div>
-                        </div>
-                        <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.3em] animate-pulse">
-                          {generatedPoster.engine?.includes("Stability") ? "Stability AI · Rendering..." : "Loading from CDN..."}
-                        </p>
-                      </div>
-                    )}
-                    {imgError ? (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 z-10">
-                        <AlertCircle className="w-10 h-10 text-white/10" />
-                        <p className="text-[9px] font-black text-white/20 uppercase tracking-widest">Load Failed</p>
-                        <button onClick={() => { setImgError(false); setImgLoaded(false); }}
-                          className="px-4 py-2 bg-primary/20 border border-primary/40 rounded-lg text-[9px] font-black text-primary uppercase tracking-widest hover:bg-primary/30 transition-all">
-                          Retry
-                        </button>
-                      </div>
-                    ) : (
-                      <img key={generatedPoster.url} src={generatedPoster.url} alt="AI Generated Visual"
-                        className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-105 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
-                        onLoad={() => setImgLoaded(true)} onError={() => setImgError(true)} />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#111827] via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute top-6 right-6 px-4 py-2 bg-black/60 backdrop-blur-xl border border-white/5 rounded-full">
-                      <p className="text-[10px] font-black text-[#00FFCD] uppercase tracking-widest">
-                        {generatedPoster.engine?.includes("Stability") ? "⚡ Stability AI" : generatedPoster.engine?.includes("Picsum") ? "📷 Picsum" : "⚡ FLUX CDN"}
-                      </p>
-                    </div>
-                    <div className="absolute bottom-10 left-10 right-10 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700">
-                      <h5 className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em] mb-3">Neural Vision String</h5>
-                      <p className="text-xs italic text-white/80 leading-relaxed font-medium line-clamp-4">&quot;{generatedPoster.revisedPrompt}&quot;</p>
-                    </div>
-                  </div>
-                  <div className="p-10 flex items-center justify-between">
-                    <div className="flex gap-3">
-                      <div className="px-4 py-2 bg-white/5 rounded-xl border border-white/5 text-[9px] font-black text-white/30 uppercase tracking-widest">1024 × 1024</div>
-                      <div className={`px-4 py-2 rounded-xl border text-[9px] font-black uppercase tracking-widest ${generatedPoster.usedFallback ? "bg-white/5 border-white/5 text-white/30" : "bg-primary/10 border-primary/20 text-primary animate-pulse"}`}>
-                        {generatedPoster.engine?.includes("Stability") ? "Stable Diffusion" : generatedPoster.usedFallback ? "Fallback" : "Neural Render"}
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <button className="h-12 w-12 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-white/40 hover:text-white transition-all" onClick={() => copy(generatedPoster.url)}>
-                        <Copy className="w-4 h-4" />
-                      </button>
-                      <button onClick={handleRefineImage} className="h-12 px-6 rounded-xl bg-primary/10 border border-primary/20 text-primary text-[9px] font-black uppercase tracking-widest hover:bg-primary/20 transition-all flex items-center gap-2">
-                        <RefreshCw className="w-3 h-3" /> Refine Visuals
-                      </button>
-                      <button className="h-12 px-8 rounded-xl bg-white/10 text-white text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all" onClick={() => window.open(generatedPoster.url, "_blank")}>
-                        View Full
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ── VIDEO TAB ── 🔥 RESTORED & PERFECTED */}
-          {activeTab === "video" && (
-            <div className="space-y-8">
-              {!isGeneratingVideo && !generatedVideo ? (
-                <div className="h-64 border border-dashed border-white/5 rounded-[40px] flex flex-col items-center justify-center p-8 text-center bg-white/[0.01]">
-                  <Film className="w-10 h-10 text-white/5 mb-4" />
-                  <p className="text-[10px] font-black text-white/10 uppercase tracking-[0.3em]">Launch Video Synthesis Node</p>
-                </div>
-              ) : isGeneratingVideo ? (
-                <LoadingCard label="Encoding Cinematic Frames..." sub="Runway Gen-3 Alpha Active." />
-              ) : (
-                <div className="space-y-6 animate-in slide-in-from-bottom-10 duration-700">
-                  {/* Status Bar */}
-                  <div className="flex items-center justify-between p-6 bg-white/[0.02] border border-white/5 rounded-[32px]">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
-                        <Clapperboard className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-black text-primary uppercase tracking-widest">Runway Engine Active</p>
-                        <p className="text-[16px] font-black text-white uppercase tracking-tight">{generatedVideo?.scenes.length} Scenic Clusters</p>
-                      </div>
-                    </div>
-                    {videoTaskId && (
-                      <div className="flex items-center gap-3 px-5 py-2.5 bg-white/5 border border-white/10 rounded-full">
-                        <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                        <span className="text-[9px] font-black text-white/60 uppercase tracking-widest">Rendering {videoProgress}%</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {finalVideoUrl && (
-                    <div className="premium-card p-0 overflow-hidden border-white/10 bg-black shadow-[0_40px_100px_rgba(0,0,0,0.8)]">
-                      <video src={finalVideoUrl} controls className="w-full aspect-video" />
-                      <div className="p-8 flex items-center justify-between bg-gradient-to-t from-black to-transparent">
-                         <div>
-                            <p className="text-[10px] font-black text-[#00FFCD] uppercase tracking-[0.2em]">Asset Verified</p>
-                            <p className="text-[9px] text-white/30 uppercase mt-1">Runway Gen-3 Engine · High Fidelity</p>
-                         </div>
-                         <button onClick={() => window.open(finalVideoUrl, "_blank")}
-                           className="h-12 px-8 rounded-xl bg-white/10 text-white text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">
-                           Download Master
-                         </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {!finalVideoUrl && videoTaskId && (
-                    <div className="h-48 border border-white/5 rounded-[32px] flex flex-col items-center justify-center gap-4 bg-white/[0.01]">
-                        <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                        <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em]">Generating Final Render...</p>
-                        <div className="w-48 h-1.5 bg-white/5 rounded-full overflow-hidden">
-                           <div className="h-full bg-primary rounded-full transition-all duration-1000" style={{ width: `${videoProgress || 5}%` }} />
-                        </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+    <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-12 space-y-12 animate-in fade-in duration-700">
+      
+      {/* Page Header */}
+      <div className="flex flex-col gap-2 pb-10 border-b border-zinc-800">
+        <h1 className="text-4xl font-black text-white m-0 uppercase flex items-center gap-4">
+          Pipeline Controller
+          <span className="text-[10px] font-black px-3 py-1 bg-[#6366f1]/20 border border-[#6366f1]/30 rounded-full tracking-[0.2em] text-[#6366f1]">v5.0.0</span>
+        </h1>
+        <p className="text-sm text-zinc-500 font-medium uppercase tracking-[0.2em]">Workflow Pipeline: Phase 0{activeStep} of 04</p>
       </div>
 
-      {/* ── Schedule Modal ── */}
-      <SettingsModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Cluster Scheduling"
+      <StepIndicator currentStep={activeStep} />
+
+      <div className="min-h-[600px] relative">
+        <AnimatePresence mode="wait">
+          {/* STEP 1: IDENTITY */}
+          {activeStep === 1 && (
+            <motion.div 
+              key="step1"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="max-w-3xl mx-auto space-y-10"
+            >
+              <div className="industrial-card p-10 space-y-10">
+                <div className="space-y-2">
+                  <h2 className="m-0 text-white">Identity Protocol</h2>
+                  <p className="text-xs text-zinc-500 uppercase font-black tracking-widest italic">Phase 01: Injecting Brand DNA</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-6">
+                  <div className="space-y-6">
+                    <span className="section-label">Central Logo Node</span>
+                    <div className="relative group w-full aspect-square max-w-[200px] rounded-2xl bg-zinc-950 border-2 border-dashed border-zinc-800 flex items-center justify-center overflow-hidden hover:border-[#6366f1] transition-all cursor-pointer group">
+                      {brandLogo ? (
+                        <div className="relative w-full h-full p-6">
+                          <img src={brandLogo} className="w-full h-full object-contain" alt="Logo" />
+                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <span className="text-[10px] font-black text-white uppercase tracking-widest">Replace Node</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center gap-4">
+                          <div className="w-12 h-12 rounded-full bg-zinc-900 flex items-center justify-center group-hover:scale-110 transition-transform">
+                             <Cpu className="w-5 h-5 text-zinc-500" />
+                          </div>
+                          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600">Upload SVG/PNG</span>
+                        </div>
+                      )}
+                      <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = (ev) => setField("brandLogo", ev.target?.result as string);
+                          reader.readAsDataURL(file);
+                        }
+                      }} />
+                    </div>
+                  </div>
+
+                  <div className="space-y-8">
+                    <div className="space-y-6">
+                      <span className="section-label">Brand Archetype</span>
+                      <select className="input-field appearance-none cursor-pointer" value={archetype} onChange={(e) => setField("archetype", e.target.value)}>
+                        {["The Visionary", "The Rebel", "The Caregiver", "The Explorer", "The Sage", "The Magician"].map(a => <option key={a} value={a} className="bg-slate-900">{a}</option>)}
+                      </select>
+                    </div>
+
+                    <div className="space-y-6">
+                      <span className="section-label">Chromosphere (Colors)</span>
+                      <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-4 bg-zinc-900 border border-zinc-800 rounded-lg px-3 h-12 group hover:border-[#6366f1] transition-colors">
+                            <input type="color" value={primaryColor || "#6366f1"} onChange={(e) => setField("primaryColor", e.target.value)} className="w-6 h-6 rounded-full bg-transparent border-none cursor-pointer" />
+                            <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">{primaryColor || "#6366f1"}</span>
+                          </div>
+                          <span className="text-[8px] font-black text-zinc-700 uppercase tracking-tighter">Primary Swatch</span>
+                        </div>
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-4 bg-zinc-900 border border-zinc-800 rounded-lg px-3 h-12 group hover:border-[#6366f1] transition-colors">
+                            <input type="color" value={secondaryColor || "#ffffff"} onChange={(e) => setField("secondaryColor", e.target.value)} className="w-6 h-6 rounded-full bg-transparent border-none cursor-pointer" />
+                            <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">{secondaryColor || "#ffffff"}</span>
+                          </div>
+                          <span className="text-[8px] font-black text-zinc-700 uppercase tracking-tighter">Accent Swatch</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-10 flex justify-end">
+                  <button onClick={nextStep} className="btn-primary gap-4">
+                    Initialize Strategy <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* STEP 2: STRATEGY */}
+          {activeStep === 2 && (
+            <motion.div 
+              key="step2"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="max-w-4xl mx-auto space-y-8"
+            >
+              <div className="industrial-card p-10 space-y-10">
+                <div className="space-y-2">
+                  <h2 className="m-0 text-white">Strategic Intention</h2>
+                  <p className="text-xs text-zinc-500 uppercase font-black tracking-widest italic">Phase 02: Defining Narrative Constraints</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6">
+                  <div className="space-y-8">
+                    <div className="space-y-3">
+                      <span className="section-label">Target Architecture (Product Name)</span>
+                      <input className="input-field"
+                        placeholder="e.g., SIDAZ-M Platform" value={productName} onChange={(e) => setField("productName", e.target.value)} />
+                    </div>
+
+                    <div className="space-y-3">
+                      <span className="section-label">Linguistic Node (Language)</span>
+                      <select className="input-field appearance-none cursor-pointer" value={language} onChange={(e) => setField("language", e.target.value)}>
+                        <option value="auto" className="bg-slate-900 font-black">Auto-Detect</option>
+                        <option value="English" className="bg-slate-900">English</option>
+                        <option value="Español" className="bg-slate-900">Español</option>
+                        <option value="Deutsch" className="bg-slate-900">Deutsch</option>
+                        <option value="Français" className="bg-slate-900">Français</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-3">
+                      <span className="section-label">Network Protocol (Platform)</span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {["Instagram", "LinkedIn", "Twitter", "Facebook", "TikTok", "YouTube"].map(p => (
+                          <button key={p} onClick={() => setField("platform", p)} 
+                            className={`h-10 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${platform === p ? "bg-white text-black border-white" : "bg-black/20 border-zinc-800 text-zinc-500 hover:text-white"}`}>
+                            {p}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-8">
+                    <div className="space-y-3">
+                      <span className="section-label">Target Resonance (Audience)</span>
+                      <input className="input-field"
+                        placeholder="e.g., Tech Founders, Gen Z Designers..." value={audience} onChange={(e) => setField("audience", e.target.value)} />
+                    </div>
+
+                    <div className="space-y-3">
+                      <span className="section-label">Sector Classification</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {categories.slice(0, 6).map((cat) => (
+                           <button key={cat.id} onClick={() => setField("taxonomy", cat.id)}
+                            className={`flex items-center justify-center h-10 rounded-lg border transition-all ${taxonomy === cat.id ? "bg-white text-black border-white font-black" : "bg-black/20 border-zinc-800 text-zinc-500 hover:text-white font-bold"}`}>
+                            <span className="text-[9px] uppercase tracking-widest">{cat.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <span className="section-label">Semantic Tone</span>
+                      <div className="flex gap-2">
+                        {["Professional", "Technical", "Witty", "Minimalist"].map(t => (
+                           <button key={t} onClick={() => setField("tone", t)}
+                            className={`flex-1 h-10 rounded-lg border text-[9px] font-black uppercase tracking-widest transition-all ${tone === t ? "bg-white text-black border-white" : "bg-black/20 border-zinc-800 text-zinc-500 hover:text-white"}`}>
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <span className="section-label">Campaign Attachment</span>
+                      <select 
+                        className="input-field appearance-none cursor-pointer border-[#6366f1]/30 bg-[#6366f1]/5 text-[#6366f1] font-black" 
+                        value={campaignId} 
+                        onChange={(e) => selectCampaign(e.target.value)}
+                      >
+                        <option value="" className="bg-slate-900 italic">No Campaign Attached</option>
+                        {campaigns.map(c => <option key={c.id} value={c.id} className="bg-slate-900">{c.name}</option>)}
+                      </select>
+                      <p className="text-[8px] text-zinc-600 font-bold uppercase tracking-widest px-1">Links this neural output to a strategic operation.</p>
+                    </div>
+                  </div>
+                </div>
+
+
+                <div className="space-y-4 pt-6">
+                  <span className="section-label">Encoding Directives (Context)</span>
+                  <textarea
+                    className="input-field min-h-[100px] py-4 leading-relaxed resize-none"
+                    placeholder="Provide additional strategic context or specific constraints..."
+                    value={storyContext} onChange={(e) => setField("storyContext", e.target.value)}
+                  />
+                </div>
+
+                {/* Trend Intelligence Widget */}
+                <div className="space-y-6 pt-6 border-t border-zinc-900">
+                   <div className="flex items-center justify-between">
+                      <div className="space-y-1">
+                        <span className="section-label flex items-center gap-2">
+                           <Zap className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
+                           Neural Trend Intelligence
+                        </span>
+                        <p className="text-[8px] text-zinc-600 font-bold uppercase tracking-widest leading-none">Real-time market signals for high-virality hooks</p>
+                      </div>
+                      <button onClick={fetchTrends} className="text-[8px] font-black text-[#6366f1] uppercase tracking-widest hover:underline">Refresh Matrix</button>
+                   </div>
+                   
+                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {trendingTopics.map(trend => {
+                         const isSelected = selectedTrend === trend.id;
+                         return (
+                            <button 
+                              key={trend.id}
+                              onClick={() => selectTrend(isSelected ? "" : trend.id)}
+                              className={`industrial-card p-4 text-left transition-all group ${isSelected ? "border-[#6366f1] bg-[#6366f1]/5 shadow-[0_0_20px_rgba(99,102,241,0.15)]" : "hover:border-zinc-700"}`}
+                            >
+                               <div className="flex items-center justify-between mb-3">
+                                  <span className="text-[8px] font-black text-white/40 uppercase tracking-tighter">{trend.platform}</span>
+                                  <div className="flex items-center gap-1">
+                                     <TrendingUp className="w-2.5 h-2.5 text-emerald-500" />
+                                     <span className="text-[8px] font-black text-emerald-500">{trend.virality}%</span>
+                                  </div>
+                               </div>
+                               <h4 className="text-[10px] font-black text-white uppercase tracking-tight mb-2 group-hover:text-[#6366f1] transition-colors">{trend.title}</h4>
+                               <p className="text-[8px] text-zinc-600 font-medium leading-tight">Sug: {trend.suggestion}</p>
+                            </button>
+                         );
+                      })}
+                   </div>
+                </div>
+
+
+                <div className="pt-10 flex justify-between">
+                  <button onClick={prevStep} className="btn-secondary gap-4">
+                    <ArrowLeft className="w-4 h-4" /> Back to Identity
+                  </button>
+                  <button onClick={nextStep} className="btn-primary gap-4">
+                    Begin Synthesis <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* STEP 3: SYNTHESIS */}
+          {activeStep === 3 && (
+            <motion.div 
+              key="step3"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              className="max-w-[1400px] mx-auto space-y-12"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                {/* Actions Panel */}
+                <div className="lg:col-span-5 space-y-8">
+                  <div className="industrial-card p-10 space-y-10">
+                    <div className="space-y-2">
+                      <h2 className="m-0 text-white">Neural Synthesis</h2>
+                      <p className="text-xs text-zinc-500 uppercase font-black tracking-widest italic">Phase 03: Activating Multimodal Nodes</p>
+                    </div>
+
+                    <div className="space-y-6 pt-6">
+                      <div className="space-y-4">
+                        <button onClick={handleGenerate} disabled={isGenerating}
+                          className={`btn-primary w-full h-16 uppercase tracking-[0.2em] font-black text-xs gap-4 ${isGenerating ? "opacity-50" : ""}`}>
+                          {isGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+                          {isGenerating ? "Synthesizing Copy..." : "Render Neural Copy"}
+                        </button>
+                        <p className="text-[10px] text-zinc-600 font-bold text-center uppercase tracking-widest">Generates high-conversion text based on strategy</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <button onClick={handleGeneratePoster} disabled={isGeneratingPoster || isGenerating}
+                          className="btn-secondary h-16 uppercase tracking-[0.1em] font-black text-[10px] flex flex-col gap-1 items-center justify-center">
+                          {isGeneratingPoster ? <Loader2 className="w-4 h-4 animate-spin" /> : <Cpu className="w-4 h-4" />}
+                          <span>Visual Frame</span>
+                        </button>
+                        <button onClick={handleGenerateVideo} disabled={isGeneratingVideo || isGenerating}
+                          className="btn-secondary h-16 uppercase tracking-[0.1em] font-black text-[10px] flex flex-col gap-1 items-center justify-center">
+                          {isGeneratingVideo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4" />}
+                          <span>Motion Node</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="pt-20 flex justify-between border-t border-zinc-800">
+                      <button onClick={prevStep} className="btn-secondary h-12 text-[10px]">
+                        Adjust Strategy
+                      </button>
+                      <button onClick={nextStep} className="btn-primary h-12 text-[10px]" disabled={!generatedContent}>
+                        Review Results <ArrowRight className="w-4 h-4 ml-2" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Real-time Result Panel */}
+                <div className="lg:col-span-7 space-y-8">
+                  <div className="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-xl p-1.5 shadow-inner">
+                    {["text", "image", "video"].map((id) => {
+                      const isActive = activeTab === id;
+                      return (
+                        <button key={id} onClick={() => setActiveTab(id as any)}
+                          className={`flex-1 h-12 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] transition-all ${isActive ? "bg-white text-black shadow-lg" : "text-zinc-500 hover:text-zinc-300"}`}>
+                          {id} Node
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="min-h-[500px]">
+                    {activeTab === "text" && (
+                      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2">
+                        {isGenerating ? <LoadingCard label="Synthesizing..." /> : !generatedContent ? (
+                          <div className="h-[400px] border-2 border-dashed border-zinc-900 rounded-2xl flex flex-col items-center justify-center bg-zinc-950/20 grayscale opacity-40">
+                             <Sparkles className="w-12 h-12 text-zinc-800 mb-6" />
+                             <p className="text-[10px] font-black text-zinc-700 uppercase tracking-[0.3em]">Awaiting Neural Signal</p>
+                          </div>
+                        ) : (
+                          <div className="industrial-card p-0 overflow-hidden bg-zinc-950/40">
+                            <div className="p-10 space-y-8">
+                              <div className="flex items-center justify-between border-b border-zinc-800 pb-8">
+                                <div className="space-y-1">
+                                  <span className="text-[9px] font-black text-[#6366f1] uppercase tracking-[0.3em] font-mono">NODE RESULT: 0x42A</span>
+                                  <h4 className="text-xl font-black text-white uppercase tracking-tighter">Copy Sequence</h4>
+                                </div>
+                                <button className="btn-secondary h-9 px-4 text-[9px] font-black" onClick={() => copy(generatedContent.caption)}>Copy</button>
+                              </div>
+                              <p className="text-base font-medium leading-[1.8] text-zinc-300 whitespace-pre-wrap">{generatedContent.caption}</p>
+                              <div className="flex flex-wrap gap-2">
+                                {generatedContent.hashtags.map(t => <span key={t} className="text-[10px] font-bold text-zinc-500 px-2.5 py-1 bg-zinc-900/80 rounded-md border border-zinc-800">#{t}</span>)}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {activeTab === "image" && (
+                      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2">
+                        {isGeneratingPoster ? <LoadingCard label="Rendering..." /> : !generatedPoster ? (
+                          <div className="h-[500px] border-2 border-dashed border-zinc-900 rounded-2xl flex flex-col items-center justify-center bg-zinc-950/20 grayscale opacity-40">
+                             <Cpu className="w-12 h-12 text-zinc-800 mb-6" />
+                             <p className="text-[10px] font-black text-zinc-700 uppercase tracking-[0.3em]">Visual Frame Pending</p>
+                          </div>
+                        ) : (
+                          <div className="industrial-card p-3 bg-zinc-950/40 relative">
+                            <div className="aspect-square bg-black rounded-lg overflow-hidden border border-zinc-800 relative">
+                               {brandLogo && (
+                                  <div className="absolute bottom-6 right-6 z-20 w-16 h-16 bg-black/40 backdrop-blur-md border border-white/10 rounded-lg p-2.5">
+                                    <img src={brandLogo} alt="" className="w-full h-full object-contain" />
+                                  </div>
+                               )}
+                               <img key={generatedPoster.url} src={generatedPoster.url} alt="" className={`w-full h-full object-cover transition-opacity duration-1000 ${imgLoaded ? "opacity-100" : "opacity-0"}`} onLoad={() => setImgLoaded(true)} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {activeTab === "video" && (
+                      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2">
+                        {isGeneratingVideo ? <LoadingCard label="Encoding..." /> : !generatedVideo ? (
+                          <div className="h-[500px] border-2 border-dashed border-zinc-900 rounded-2xl flex flex-col items-center justify-center bg-zinc-950/20 grayscale opacity-40">
+                             <Rocket className="w-12 h-12 text-zinc-800 mb-6" />
+                             <p className="text-[10px] font-black text-zinc-700 uppercase tracking-[0.3em]">Sequence Node Required</p>
+                          </div>
+                        ) : (
+                          <div className="industrial-card p-10 space-y-8 bg-zinc-950/40">
+                            {finalVideoUrl ? (
+                              <div className="rounded-xl overflow-hidden border border-zinc-800 shadow-2xl bg-black">
+                                <video src={finalVideoUrl} controls className="w-full" />
+                              </div>
+                            ) : (
+                              <div className="h-[400px] bg-zinc-950 flex flex-col items-center justify-center border border-zinc-900 rounded-xl gap-8 px-20 text-center">
+                                <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden relative">
+                                   <div className="absolute inset-y-0 left-0 bg-[#6366f1] transition-all duration-500 shadow-[0_0_15px_#6366f1]" style={{ width: `${videoProgress}%` }} />
+                                </div>
+                                <div className="space-y-2">
+                                  <p className="text-[10px] font-black text-white uppercase tracking-[0.4em] animate-pulse">Encoding Node {videoProgress}%</p>
+                                  <p className="text-[9px] text-zinc-600 uppercase font-bold tracking-widest leading-relaxed">System is synthesizing high-fidelity motion frames from neural memory.</p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* STEP 4: BROADCAST / REVIEW */}
+          {activeStep === 4 && (
+            <motion.div 
+              key="step4"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="max-w-4xl mx-auto"
+            >
+              <div className="industrial-card p-0 overflow-hidden">
+                <div className="p-12 space-y-12">
+                   <div className="space-y-3">
+                      <h2 className="m-0 text-white flex items-center gap-4">
+                         Final Review
+                         <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      </h2>
+                      <p className="text-xs text-zinc-500 uppercase font-black tracking-widest italic">Phase 04: Deployment Control</p>
+                   </div>
+
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-12 bg-black/40 p-10 rounded-2xl border border-zinc-900">
+                      <div className="space-y-6">
+                        <span className="section-label">Static Visual Archive</span>
+                        <div className="aspect-video bg-zinc-900 rounded-xl overflow-hidden border border-zinc-800">
+                           {generatedPoster?.url && <img src={generatedPoster.url} className="w-full h-full object-cover" alt="" />}
+                        </div>
+                        <div className="space-y-2">
+                           <span className="text-[10px] font-black text-zinc-600 uppercase tracking-widest block">System Protocol</span>
+                           <span className="text-xs font-bold text-white uppercase tracking-tight">{platform} · {tone} Tone</span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-8">
+                        <div className="space-y-4">
+                           <span className="section-label">Narrative Buffer</span>
+                           <div className="p-6 bg-zinc-950 border border-zinc-900 rounded-xl">
+                              <p className="text-xs font-medium text-zinc-400 leading-relaxed italic m-0 line-clamp-6">"{generatedContent?.caption}"</p>
+                           </div>
+                        </div>
+
+                        <div className="space-y-4">
+                           <span className="section-label">Sync Status</span>
+                           <div className="flex items-center gap-3">
+                              <div className="w-3 h-3 rounded-full bg-green-500/20 flex items-center justify-center">
+                                 <div className="w-1 h-1 rounded-full bg-green-500" />
+                              </div>
+                              <span className="text-[10px] font-black text-white uppercase tracking-widest">Post Ready for Global Stream</span>
+                           </div>
+                        </div>
+
+                        {campaignId && (
+                          <div className="space-y-4 pt-4 border-t border-zinc-900/50">
+                             <span className="section-label text-[#6366f1]">Operation Assignment</span>
+                             <div className="flex items-center gap-3 px-3 py-2 bg-[#6366f1]/5 border border-[#6366f1]/20 rounded-lg">
+                                <Target className="w-3.5 h-3.5 text-[#6366f1]" />
+                                <span className="text-[10px] font-black text-white uppercase tracking-widest leading-none mt-0.5">
+                                  {campaigns.find(c => c.id === campaignId)?.name || "External Operation"}
+                                </span>
+                             </div>
+                          </div>
+                        )}
+                      </div>
+                   </div>
+
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                      <button onClick={() => setIsModalOpen(true)} className="btn-secondary h-16 text-[11px] font-black uppercase tracking-widest gap-3">
+                         <Loader2 className="w-4 h-4 opacity-40" /> Job Scheduler
+                      </button>
+                      <button onClick={() => handleDeploy("Published")} disabled={isDeploying}
+                        className="btn-primary h-16 text-[11px] font-black uppercase tracking-widest gap-4">
+                        {isDeploying ? <Loader2 className="w-5 h-5 animate-spin" /> : <Rocket className="w-5 h-5" />}
+                        {isDeploying ? "Synchronizing..." : "Initiate Broadcast"}
+                      </button>
+                   </div>
+
+                   <div className="pt-8 border-t border-zinc-900">
+                      <button onClick={prevStep} className="btn-ghost text-[10px] uppercase font-black tracking-widest">
+                         Re-enter Synthesis Phase
+                      </button>
+                   </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <SettingsModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Job Scheduler"
         footer={(
           <div className="flex gap-4 w-full">
-            <button className="flex-1 h-14 rounded-xl border border-white/5 text-[10px] font-black text-white/30 uppercase tracking-widest" onClick={() => setIsModalOpen(false)}>Abort</button>
-            <button className="flex-1 h-14 rounded-xl bg-primary text-black text-[10px] font-black uppercase tracking-widest shadow-lg" onClick={() => handleDeploy("Scheduled")} disabled={!scheduledDate}>Confirm Job</button>
+            <button className="flex-1 btn-secondary h-14" onClick={() => setIsModalOpen(false)}>Cancel</button>
+            <button className="flex-1 btn-primary h-14" onClick={() => handleDeploy("Scheduled")} disabled={!scheduledDate}>Schedule Launch</button>
           </div>
         )}>
-        <div className="space-y-6 py-4">
+        <div className="space-y-6">
           <div className="space-y-3">
-            <label className="text-[10px] font-black text-white/20 tracking-widest uppercase pl-2">Node Activation Time</label>
+            <span className="section-label">Launch Timestamp</span>
             <input type="datetime-local" value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)}
-              className="w-full h-16 bg-black/40 border border-white/5 rounded-2xl px-6 text-white text-sm outline-none focus:border-primary/40 transition-all" />
+              className="input-field" style={{ colorScheme: 'dark' }} />
           </div>
-          <div className="p-5 bg-primary/5 border border-primary/20 rounded-2xl flex gap-4">
-            <Clock className="w-5 h-5 text-primary flex-shrink-0" />
-            <p className="text-[11px] text-white/40 leading-relaxed font-medium capitalize">This deployment will be queued for automated cross-channel broadcasting at the specified timestamp.</p>
-          </div>
+          <p className="text-[10px] text-zinc-500 font-medium leading-relaxed uppercase tracking-widest">Deployment will occur at the specified chronosphere interval.</p>
         </div>
       </SettingsModal>
     </div>
   );
 }
+
+

@@ -19,27 +19,24 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#030712] text-white">
+    <div className="min-h-screen flex flex-col bg-[#030712] text-white animate-in fade-in duration-700">
 
-      {/* ── Page Body ── */}
       <div className="flex flex-1 min-h-screen">
 
         {/* LEFT: Form Panel */}
         <div className="w-full lg:w-[45%] flex items-center justify-center px-6 py-16 bg-[#030712] relative overflow-hidden">
-          {/* Subtle glow background */}
-          <div className="absolute top-1/4 -left-1/4 w-[500px] h-[500px] bg-blue-600/5 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute bottom-1/4 -right-1/4 w-[400px] h-[400px] bg-indigo-500/5 rounded-full blur-[80px] pointer-events-none" />
-
-          <div className="w-full max-w-[400px] relative z-10">
+          <div className="w-full max-w-[420px] relative z-10 space-y-12">
             {/* Back button */}
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/20 hover:text-white transition-all mb-10 group"
+              className="inline-flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600 hover:text-white transition-all group"
             >
-              <svg className="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" strokeWidth="2.5" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-              </svg>
-              Go Back
+              <div className="w-8 h-8 rounded-lg border border-zinc-900 flex items-center justify-center group-hover:border-zinc-700 transition-colors">
+                <svg className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" fill="none" strokeWidth="3" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+              </div>
+              Sequence Return
             </Link>
 
             {children}
@@ -47,68 +44,78 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         {/* RIGHT: Visual Content Panel */}
-        <div className="hidden lg:flex flex-1 relative overflow-hidden flex-col justify-between p-16 border-l border-white/5 bg-[#030712]">
+        <div className="hidden lg:flex flex-1 relative overflow-hidden flex-col justify-between p-20 border-l border-zinc-900 bg-[#09090b]">
           {/* Grid background */}
           <div 
-             className="absolute inset-0 opacity-[0.03]"
+             className="absolute inset-0 opacity-[0.02]"
              style={{
                backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
-               backgroundSize: "60px 60px",
+               backgroundSize: "80px 80px",
              }}
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-indigo-600/10 pointer-events-none" />
 
           {/* Heading content */}
-          <div className="relative z-10 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5">
-               <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-               <span className="text-[10px] font-black uppercase tracking-widest text-blue-400">Enterprise Ready</span>
+          <div className="relative z-10 space-y-8">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-md border border-zinc-800 bg-zinc-900/50">
+               <div className="w-1.5 h-1.5 rounded-full bg-white" />
+               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">Security: Protocol Alpha</span>
             </div>
-            <h2 className="text-5xl font-black text-white leading-tight tracking-tight">
+            <h2 className="text-6xl font-black text-white leading-[1.05] tracking-tighter uppercase max-w-xl">
               Command your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 italic">digital presence.</span>
+              <span className="text-zinc-600">Digital Sequence.</span>
             </h2>
-            <p className="text-lg text-white/40 max-w-md font-medium leading-relaxed">
-              Experience the power of real-time intelligence from linked social nodes. Build, measure, and scale with SIDAZ-M.
+            <p className="text-lg text-zinc-500 max-w-md font-medium leading-relaxed uppercase tracking-tight italic">
+              Experience the power of real-time intelligence from linked social nodes. Build, measure, and scale with Sidaz-M.
             </p>
           </div>
 
-          {/* Marketing AI Visual - Perfected Illustration */}
-          <div className="relative z-10 w-full max-w-2xl mx-auto group">
-            {/* Outer glow */}
-            <div className="absolute -inset-4 bg-blue-600/20 rounded-3xl blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-            
-            <div className="relative bg-[#09090B]/40 backdrop-blur-3xl border border-white/10 rounded-2xl shadow-[0_0_50px_rgba(37,99,235,0.2)] overflow-hidden">
-               {/* Image Container */}
-               <div className="relative aspect-[16/10] overflow-hidden">
-                  <img 
-                    src="/images/marketing-ai.png" 
-                    alt="SIDAZ-M Marketing AI Dashboard"
-                    className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-1000 opacity-90 group-hover:opacity-100"
-                  />
-                  {/* Overlay Gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent opacity-60" />
+          {/* Neural Visual Simulation */}
+          <div className="relative z-10 w-full max-w-2xl group pt-12">
+            <div className="bg-black border border-zinc-800 rounded-xl p-1.5 shadow-2xl overflow-hidden aspect-[16/10] flex flex-col">
+               <div className="h-10 border-b border-zinc-900 flex items-center justify-between px-6 bg-zinc-950/50">
+                  <div className="flex gap-1.5">
+                    <div className="w-2 h-2 rounded-full bg-zinc-800" />
+                    <div className="w-2 h-2 rounded-full bg-zinc-800" />
+                    <div className="w-2 h-2 rounded-full bg-zinc-800" />
+                  </div>
+                  <span className="text-[9px] font-black text-zinc-600 uppercase tracking-widest">Sidaz-M / Neural_Intelligence_Module</span>
                </div>
-
-               {/* Floating elements overlay */}
-               <div className="absolute top-6 left-6 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 backdrop-blur-md border border-white/10">
-                  <span className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse" />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-white/60">AI Intelligence Active</span>
+               <div className="flex-1 p-10 grid grid-cols-2 gap-10">
+                  <div className="space-y-6">
+                     <div className="h-1 bg-zinc-900 w-3/4" />
+                     <div className="h-40 bg-zinc-900/20 border border-dashed border-zinc-800 rounded-lg flex items-center justify-center">
+                        <Activity className="w-12 h-12 text-zinc-800" />
+                     </div>
+                     <div className="space-y-2">
+                        <div className="h-2 bg-zinc-900 w-full" />
+                        <div className="h-2 bg-zinc-900 w-2/3" />
+                     </div>
+                  </div>
+                  <div className="space-y-6">
+                     <div className="h-1 bg-zinc-800 w-1/2" />
+                     <div className="grid grid-cols-2 gap-4">
+                        <div className="h-16 bg-white rounded-lg" />
+                        <div className="h-16 bg-zinc-900 rounded-lg" />
+                        <div className="h-16 bg-zinc-900 rounded-lg" />
+                        <div className="h-16 bg-zinc-800 rounded-lg" />
+                     </div>
+                     <div className="h-24 bg-zinc-900 rounded-lg" />
+                  </div>
                </div>
-
-               <div className="absolute bottom-6 right-6 p-4 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 max-w-[200px]">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-white/40 mb-1">Growth Forecast</p>
-                  <p className="text-lg font-black text-white">+248.4% <span className="text-xs text-green-400">↑</span></p>
-               </div>
+            </div>
+            {/* Absolute badge */}
+            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 p-4 px-8 rounded-lg bg-white text-black border border-white shadow-2xl">
+               <p className="text-[10px] font-black uppercase tracking-[0.2em] leading-none mb-1 text-black/40">Growth Vector</p>
+               <p className="text-2xl font-black tracking-tighter">+248.4% Verified</p>
             </div>
           </div>
 
           {/* Footer content */}
-          <div className="relative z-10 flex items-center justify-between border-t border-white/5 pt-8 text-white/20">
-             <p className="text-[10px] font-black uppercase tracking-widest leading-none">© 2026 SIDAZ-M Systems Corporation</p>
-             <div className="flex items-center gap-6">
-                <Shield className="w-4 h-4 opacity-50" />
-                <Globe className="w-4 h-4 opacity-50" />
+          <div className="relative z-10 flex items-center justify-between border-t border-zinc-900 pt-10">
+             <p className="text-[10px] font-black text-zinc-600 uppercase tracking-[0.2em]">© 2026 SIDAZ-M Systems Corporation / Global</p>
+             <div className="flex items-center gap-8 text-zinc-700">
+                <Shield className="w-5 h-5" />
+                <Globe className="w-5 h-5" />
              </div>
           </div>
         </div>

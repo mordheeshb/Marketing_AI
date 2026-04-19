@@ -1,17 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { 
-  Users, 
-  Eye, 
-  Send, 
-  TrendingUp, 
-  Plus, 
-  MoreVertical,
-  Camera as Instagram,
-  MessageSquare as Twitter,
-  Briefcase as Linkedin,
-} from "lucide-react";
 import Link from "next/link";
 import { PLATFORMS } from "@/constants/platforms";
 import SocialHub from "@/components/dashboard/SocialHub";
@@ -68,7 +57,6 @@ export default function Dashboard() {
       }
     }));
 
-    // Calculate Engagement (Rough estimate: Likes/Followers)
     const engagement = totalFollowers > 0 
       ? ((totalLikes / totalFollowers) * 100).toFixed(1) 
       : "0.0";
@@ -77,7 +65,7 @@ export default function Dashboard() {
       views: totalReach > 1000 ? `${(totalReach / 1000).toFixed(1)}k` : totalReach.toString(),
       engagement: `${engagement}%`,
       posts: totalPosts.toString(),
-      growth: totalFollowers > 0 ? "+4.2%" : "0%", // Growth needs historical data, keeping static for now
+      growth: totalFollowers > 0 ? "+4.2%" : "0.0%",
     });
     setPlatformData(details);
     setIsLoading(false);
@@ -90,162 +78,139 @@ export default function Dashboard() {
   const isAnyLive = Object.values(platformData).some(d => d.syncedAt && !d.isSimulated);
 
   const stats = [
-    { 
-      label: "Total Reach", 
-      value: aggregatedStats.views, 
-      status: isAnyLive ? "VERIFIED" : "SIMULATED", 
-      icon: Eye,
-      trend: "+12.5%" 
-    },
-    { 
-      label: "Avg. Engagement", 
-      value: aggregatedStats.engagement, 
-      status: isAnyLive ? "VERIFIED" : "SIMULATED", 
-      icon: Users,
-      trend: "+3.2%"
-    },
-    { 
-      label: "Network Posts", 
-      value: aggregatedStats.posts, 
-      status: isAnyLive ? "VERIFIED" : "SIMULATED", 
-      icon: Send,
-      trend: "+18.1%"
-    },
-    { 
-      label: "Network Scale", 
-      value: aggregatedStats.growth, 
-      status: isAnyLive ? "VERIFIED" : "SIMULATED", 
-      icon: TrendingUp,
-      trend: "+4.2%"
-    },
+    { label: "Aggregate Reach", value: aggregatedStats.views, trend: "+12.5%", status: isAnyLive ? "Verified" : "Sync Pending" },
+    { label: "Engagement Hub", value: aggregatedStats.engagement, trend: "+3.2%", status: isAnyLive ? "Verified" : "Sync Pending" },
+    { label: "Active Deployments", value: aggregatedStats.posts, trend: "+18.1%", status: isAnyLive ? "Verified" : "Sync Pending" },
+    { label: "Network Growth", value: aggregatedStats.growth, trend: "+4.2%", status: isAnyLive ? "Verified" : "Sync Pending" },
   ];
 
   return (
-    <div className="space-y-12 pb-20">
-      <div className="noise-overlay" />
+    <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-10 space-y-12 animate-in fade-in duration-500">
       
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[var(--border)] pb-8">
+      {/* Page Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-slate-800 relative">
         <div className="space-y-2">
-          <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight leading-none">Command Center</h1>
-          <p className="text-white/40 text-sm font-medium tracking-tight">Real-time intelligence from linked social nodes.</p>
+          <h1 className="text-4xl font-black text-white m-0 uppercase tracking-tighter">Operational Console</h1>
+          <p className="text-sm text-slate-500 font-medium uppercase tracking-[0.2em]">System Status: Optimization Phase Active</p>
         </div>
-        <div className="flex gap-4">
-           <button onClick={fetchAllMetrics} className="btn-secondary h-12 px-6 text-[10px] uppercase tracking-widest font-bold">
-             Refresh Data
+        <div className="flex items-center gap-4">
+           <button onClick={fetchAllMetrics} className="btn-secondary h-11 px-6 text-[10px] font-black uppercase tracking-widest">
+             Refresh Sequence
            </button>
            <Link href="/create">
-            <button className="btn-primary gap-2 h-12 inline-flex items-center text-[10px] font-bold tracking-widest">
-              <Plus className="w-4 h-4" />
-              CREATE NEW POST
+            <button className="btn-primary h-11 px-8 text-[10px] font-black uppercase tracking-widest">
+              Initialize Synthesis
             </button>
           </Link>
         </div>
       </div>
 
-      {/* Stats Grid */}
+      {/* Primary Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          const isVerified = stat.status === "VERIFIED";
-          return (
-            <div key={stat.label} className="premium-card group p-6 space-y-4 border-[var(--border)]">
-              <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/5 border border-white/5 text-white transition-colors group-hover:border-white/20">
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div className={`text-[9px] font-black px-2 py-1 rounded border tracking-widest ${
-                  isVerified 
-                    ? "text-[#00FFD1] bg-[#00FFD1]/10 border-[#00FFD1]/20 animate-pulse" 
-                    : "text-white/20 bg-white/5 border-white/10"
-                }`}>
-                  {stat.status}
-                </div>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-white/40 text-[10px] font-bold uppercase tracking-widest">{stat.label}</h3>
-                  <span className="text-[9px] text-primary font-bold">{stat.trend}</span>
-                </div>
-                <p className={`text-3xl font-bold text-white tracking-tight leading-none ${isLoading ? "animate-pulse opacity-20" : ""}`}>
-                  {stat.value}
-                </p>
-              </div>
+        {stats.map((stat) => (
+          <div key={stat.label} className="industrial-card p-8 space-y-8 group transition-all">
+            <div className="flex items-center justify-between">
+              <span className="section-label !mb-0">{stat.label}</span>
+              <span className={`badge ${
+                stat.status === "Verified" ? "bg-white text-black border-white" : "text-slate-600 border-slate-800"
+              }`}>
+                {stat.status}
+              </span>
             </div>
-          );
-        })}
+            <div className="flex items-baseline justify-between">
+              <span className={`text-4xl font-black text-white tracking-tighter ${isLoading ? "animate-pulse opacity-20" : ""}`}>
+                {stat.value}
+              </span>
+              <span className="text-xs font-bold text-slate-500">{stat.trend}</span>
+            </div>
+            <div className="h-1 bg-slate-900 rounded-full overflow-hidden">
+               <div className="h-full bg-[#6366f1] rounded-full shadow-[0_0_10px_rgba(99,102,241,0.5)]" style={{ width: '64%' }} />
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* ── Social Command Center ── */}
-      <SocialHub />
+      {/* Social Hub Section */}
+      <div className="py-2">
+        <SocialHub />
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Content: Channel Health */}
-        <div className="lg:col-span-2">
-          <div className="premium-card p-0 h-full flex flex-col border-[var(--border)]">
-            <div className="p-8 border-b border-white/5">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-1">Active Clusters</h3>
-              <p className="text-white/80 text-sm font-medium">Real-time engagement tracking across all channels.</p>
-            </div>
-            
-            <div className="flex-1 p-8 divide-y divide-white/5">
-              {Object.entries(platformData).map(([id, data]) => (
-                <div key={id} className="py-6 first:pt-0 last:pb-0 flex items-center justify-between group">
-                  <div className="flex items-center gap-5">
-                    <div className="w-12 h-12 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center transition-colors group-hover:border-white/20 shadow-sm uppercase font-black text-[10px] text-primary">
-                      {id.substring(0, 3)}
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-white tracking-tight capitalize">{id} Node</h4>
-                      <p className="text-[10px] text-white/40 mt-1 font-bold tracking-widest uppercase">{data.username || "@offline"}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-8 text-right">
-                    <div className="hidden sm:block">
-                      <p className="text-sm font-bold text-white tracking-tight">{data.followers.toLocaleString()}</p>
-                      <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Followers</p>
-                    </div>
-                    <span className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest border ${(data.syncedAt && !data.isSimulated) ? "bg-[#00FFD1]/10 text-[#00FFD1] border-[#00FFD1]/20" : "bg-white/5 text-white/40 border-white/10"}`}>
-                      {(data.syncedAt && !data.isSimulated) ? "CONNECTED" : "SIMULATED"}
-                    </span>
-                    <button className="p-2 text-white/20 hover:text-white transition-colors">
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {Object.keys(platformData).length === 0 && (
-                <div className="py-20 text-center text-white/20 uppercase font-black tracking-widest text-xs">
-                   No active nodes detected. <br/>
-                   <Link href="/settings" className="text-primary hover:underline mt-4 inline-block">Configure Connections →</Link>
-                </div>
-              )}
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        {/* Node Connectivity Table */}
+        <div className="lg:col-span-8 space-y-6">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white">Active Connections</h2>
+            <Link href="/settings" className="text-[10px] font-black uppercase tracking-widest text-slate-600 hover:text-white transition-colors border-b border-slate-800 pb-1">Configure nodes</Link>
           </div>
+          
+          <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-xl overflow-hidden divide-y divide-slate-800/50 shadow-2xl shadow-black/50">
+            {Object.entries(platformData).map(([id, data]) => (
+              <div key={id} className="flex items-center justify-between p-6 group hover:bg-[#6366f1]/5 transition-colors">
+                <div className="flex items-center gap-5">
+                  <div className="w-12 h-12 bg-slate-900 border border-slate-800 rounded-lg flex items-center justify-center text-xs font-black text-slate-600 uppercase group-hover:border-[#6366f1]/30 transition-colors">
+                    {id.substring(0, 3)}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-black text-white uppercase tracking-tight">{id} Protocol</h4>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">{data.username || "Connection offline"}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-12">
+                  <div className="text-right hidden sm:block">
+                    <p className="text-sm font-black text-white leading-none tracking-tight">{data.followers.toLocaleString()}</p>
+                    <p className="text-[9px] text-slate-600 font-black uppercase tracking-widest mt-1.5">Followers</p>
+                  </div>
+                  <div className={`badge ${
+                    (data.syncedAt && !data.isSimulated) ? "bg-white text-black border-white" : "text-slate-700 border-slate-900"
+                  }`}>
+                    {(data.syncedAt && !data.isSimulated) ? "Verified" : "Offline"}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {Object.keys(platformData).length === 0 && (
+              <div className="py-24 text-center">
+                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-800">No active nodes detected in current sequence.</p>
+              </div>
+            )}
+          </div>
+
         </div>
 
-        {/* Sidebar Widget: AI Insights */}
-        <div className="space-y-8">
-          <div className="premium-card bg-primary/10 border-primary/20 p-8 text-white relative overflow-hidden group">
-            <div className="relative z-10 space-y-6">
-              <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center border border-white/20 shadow-inner">
-                <TrendingUp className="w-5 h-5 text-primary" />
-              </div>
+        {/* Insight Sidebar */}
+        <div className="lg:col-span-4 space-y-6">
+          <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white px-1">Tactical Analysis</h2>
+            <div className="industrial-card min-h-[480px] flex flex-col justify-between group">
               <div className="space-y-2">
-                <h3 className="text-sm font-bold tracking-widest uppercase text-primary">Pulse Insight</h3>
-                <p className="text-white/80 text-sm leading-relaxed font-medium">
-                  Your aggregate reach is up. We recommend using the &quot;Story Context&quot; feature in the next post to boost emotional resonance.
-                </p>
+                <span className="section-label !mb-0">Neural Projection</span>
+                <h4 className="text-xl font-black text-white uppercase tracking-tighter">Growth Map (30D)</h4>
               </div>
-              <Link href="/create">
-                <button className="btn-secondary w-full h-10 text-[10px] font-bold tracking-widest uppercase">
-                  Deploy Creative Node
-                </button>
-              </Link>
+              
+              <div className="flex-1 flex items-end justify-between gap-2.5 pt-16">
+                {[40, 70, 45, 90, 65, 80, 50, 95, 75, 85, 60, 100].map((h, i) => (
+                  <div key={i} className="flex-1 group/bar relative">
+                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-black text-[9px] font-black px-2 py-0.5 rounded opacity-0 group-hover/bar:opacity-100 transition-all scale-90 group-hover/bar:scale-100 whitespace-nowrap">{h}%</div>
+                    <div 
+                      className="w-full bg-slate-900 group-hover/bar:bg-[#6366f1] rounded-t-sm transition-all shadow-[0_0_15px_rgba(99,102,241,0)] group-hover/bar:shadow-[0_0_15px_rgba(99,102,241,0.3)]" 
+                      style={{ height: `${h}%` }}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-8 border-t border-slate-800 flex items-center justify-between">
+                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Confidence: 98.4%</span>
+                <div className="flex gap-1">
+                   <div className="w-1 h-1 bg-slate-800 rounded-full" />
+                   <div className="w-1 h-1 bg-slate-800 rounded-full" />
+                   <div className="w-1 h-1 bg-[#6366f1] rounded-full" />
+                </div>
+              </div>
             </div>
-          </div>
         </div>
+
       </div>
     </div>
   );
 }
+

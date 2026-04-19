@@ -36,14 +36,16 @@ async function buildImagePrompt(params: {
   const GOOGLE_API_KEY = safeEnv("GOOGLE_API_KEY");
 
   const colorInstruction = primaryColor && secondaryColor
-    ? `BRAND PALETTE: Incorporate ${primaryColor} (primary) and ${secondaryColor} (secondary) into the cinematic lighting, accent glows, or background atmospherics.`
+    ? `BRAND VISUAL DNA: You MUST saturate the environment with ${primaryColor} and ${secondaryColor}. Use these as the PRIMARY LIGHTING SIGNATURE and ATMOSPHERIC ANCHOR. The image must feel natively born from this specific color palette.`
     : "";
 
   const toneStyles: Record<string, string> = {
-    Professional: "ultra-clean minimalist studio, white infinity cove, cold blue-white side lighting, chrome and glass textures",
-    Urgent: "dramatic dark stormy background, intense amber rim light, high contrast, tension in atmosphere",
-    Friendly: "warm golden hour sunlight, organic natural setting, shallow bokeh, pastel color palette",
-    Witty: "vivid pop-art color explosion, bold contrasting tones, editorial magazine composition, playful angles",
+    Professional: "structural graphic design layout, clean matte finish, centered composition, high-end editorial lighting",
+    Urgent: "dramatic bold contrast, high-impact graphic elements, intense focal point, dynamic balance",
+    Friendly: "soft pastel design, organic structural shapes, airy composition, natural diffused daylight",
+    Witty: "pop-graphic style, bold contrasting solid colors, clever visual metaphors, minimalist flat-art",
+    Minimalist: "extreme structural minimalism, massive negative space, single focus point, thin elegant lines",
+    Technical: "blueprint aesthetic, clean vector-like precision, cool slate tones, measured structural grid",
   };
   const categoryStyles: Record<string, string> = {
     "Food & Beverage": "extreme close-up macro, glistening textures, steam or condensation, warm appetizing lighting",
@@ -59,7 +61,7 @@ async function buildImagePrompt(params: {
   const visualStyle = toneStyles[tone] ?? "cinematic studio lighting, premium aesthetic";
   const catStyle = categoryStyles[taxonomy] ?? "premium product hero shot";
 
-  const defaultPrompt = `Hyper-realistic commercial hero shot of ${productName}. ${catStyle}. ${visualStyle}. 50mm lens shallow depth of field, 8K resolution, award-winning photography, no text no watermarks no logos`;
+  const defaultPrompt = `Hyper-realistic commercial hero shot of ${productName}. ${catStyle}. ${visualStyle}. 50mm lens shallow depth of field, 8K resolution, award-winning photography.`;
 
   if (!GOOGLE_API_KEY) return defaultPrompt;
 
@@ -83,22 +85,22 @@ async function buildImagePrompt(params: {
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `You are an elite Commercial Creative Director briefing Stability AI's image model.
+              text: `You are a legendary Swiss Graphic Designer and Creative Director. 
+Your goal: Create a prompt for a HUMAN-MADE professional poster that looks like it was designed in Adobe InDesign or Canva. 
 
 ${brief}
 
-Write ONE precise, richly detailed Stable Diffusion image generation prompt following these rules:
-1. Make "${productName}" the unmistakable HERO (center frame, sharp focus).
-2. Describe exact lighting: source, direction, quality (e.g., "soft octabox left key, hair light from above, dark fill").
-3. Specify materials and textures: reflections, translucency, grain, finish. Use the brand colors for accents.
-4. Set atmosphere: time of day, environment, color temperature.
-5. Camera: focal length, aperture, perspective.
-6. Quality tags: photorealistic, 8K, studio quality, award-winning photography.
-7. Negative end: (no text, no watermarks, no logos, no people faces, no UI elements)
-8. Output ONLY the prompt string. No explanation.`
+ABSOLUTE RULES for the prompt you write:
+1. LAYOUT: Use "Swiss Style Grid System." Extreme intentionality. One clear hero subject. Clear zones for potential typography.
+2. BACKGROUND: Use a "Solid Color Backdrop" or a "Minimalist Studio Surface." No busy landscapes or floating particles.
+3. BRAND DNA: Use ${primaryColor} and ${secondaryColor} for "Geometric Overlays," "Solid Color Blocks," or "Design Rule Lines." 
+4. SHADOWS: Use a "Single Global Light Source." Authentic, sharp, physical shadows on the floor/table. No multi-directional AI glows.
+5. FINISH: Use "Matte Texture," "High-grain Paper feel," or "Industrial Smooth." Avoid "Glossy," "Neon," or "Cinematic Glows."
+6. NEGATIVE PROMPT: (No AI-glow, no smoke, no particles, no 3D-render look, no floating objects, no generic AI gradients, no messy clutter).
+7. OUTPUT: Write ONLY the richly detailed image prompt string.`
             }]
           }],
-          generationConfig: { temperature: 0.85, maxOutputTokens: 400 },
+          generationConfig: { temperature: 0.75, maxOutputTokens: 400 },
         }),
       }
     );
@@ -163,18 +165,24 @@ async function generateWithStabilityAI(prompt: string): Promise<string> {
 // ✦ STEP 2B: Pollinations FLUX — Free fallback (CDN URL, no server download)
 // ─────────────────────────────────────────────────────────────────────────────
 
-async function generateWithPollinations(prompt: string): Promise<string> {
+async function generateWithPollinations(prompt: string, model: string = "flux"): Promise<string> {
   const seed = Math.floor(Math.random() * 999999);
-  const encoded = encodeURIComponent(prompt.slice(0, 1500));
-  const imageUrl = `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true&enhance=true`;
-
-  // Quick reachability test (thumbnail size)
-  const check = await fetch(
-    `https://image.pollinations.ai/prompt/${encoded}?width=64&height=64&seed=${seed}&model=flux&nologo=true`,
-    { redirect: "follow", signal: AbortSignal.timeout(18000) }
-  );
-  if (!check.ok) throw new Error(`Pollinations ${check.status}`);
-  return imageUrl;
+  const encoded = encodeURIComponent(prompt.slice(0, 400));
+  const imageUrl = `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&model=${model}&nologo=true`;
+  
+  try {
+    const res = await fetch(imageUrl, { signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw new Error(`Node ${model} rejected`);
+    
+    // Ingest image as buffer and convert to Base64
+    const buffer = await res.arrayBuffer();
+    const base64 = Buffer.from(buffer).toString('base64');
+    const contentType = res.headers.get("content-type") || "image/jpeg";
+    
+    return `data:${contentType};base64,${base64}`;
+  } catch (e) {
+    throw new Error(`Node ${model} sync failure`);
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -221,19 +229,27 @@ export async function POST(req: NextRequest) {
     try {
       imageUrl = await generateWithStabilityAI(refinedPrompt);
       engine = "Stability AI · Core";
-      console.log("[poster] ✅ Stability AI success");
     } catch (stabErr) {
-      console.warn("[poster] ⚠ Stability AI failed:", (stabErr as Error).message, "→ trying Pollinations");
       try {
-        imageUrl = await generateWithPollinations(refinedPrompt);
-        engine = "Pollinations · FLUX CDN";
+        imageUrl = await generateWithPollinations(refinedPrompt, "flux");
+        engine = "Pollinations · FLUX";
         usedFallback = true;
-        console.log("[poster] ✅ Pollinations success");
-      } catch (pollErr) {
-        console.warn("[poster] ⚠ Pollinations failed:", (pollErr as Error).message, "→ using Picsum");
-        imageUrl = getPicsumFallback(taxonomy);
-        engine = "Picsum Photos (Emergency)";
-        usedFallback = true;
+      } catch (fErr) {
+        try {
+          imageUrl = await generateWithPollinations(refinedPrompt, "sd3");
+          engine = "Pollinations · SD3 (Stable)";
+          usedFallback = true;
+        } catch (sdErr) {
+          try {
+            imageUrl = await generateWithPollinations(refinedPrompt, "turbo");
+            engine = "Pollinations · Turbo (Fast)";
+            usedFallback = true;
+          } catch (tErr) {
+            imageUrl = getPicsumFallback(taxonomy);
+            engine = "Picsum Photos (Emergency)";
+            usedFallback = true;
+          }
+        }
       }
     }
 

@@ -64,6 +64,13 @@ interface GeneratorState {
   primaryColor: string;      // hex
   secondaryColor: string;    // hex
   archetype: string;         // Hero, Sage, Explorer, etc.
+  campaignId: string;
+  campaignName: string;
+  campaigns: { id: string, name: string, status: string, createdAt: string }[];
+  trendingTopics: { id: string, title: string, virality: number, suggestion: string, platform: string }[];
+  selectedTrend: string;     // Trend ID
+
+
 
   // ── Caption ─────────────────────────────────────────────────────────────────
   isGenerating: boolean;
@@ -98,7 +105,7 @@ interface GeneratorState {
   isAnyGenerating: () => boolean;
 
   // ── Actions ──────────────────────────────────────────────────────────────────
-  setField: (field: string, value: string) => void;
+  setField: (field: keyof GeneratorState, value: any) => void;
   startGeneration: () => Promise<boolean>;
   generateVideoScript: () => Promise<boolean>;
   generatePoster: () => Promise<boolean>;
@@ -111,7 +118,15 @@ interface GeneratorState {
   resetPoster: () => void;
   resetVoice: () => void;
   resetVideo: () => void;
+  activeStep: number;
+  setActiveStep: (step: number) => void;
+  addCampaign: (name: string) => string;
+  selectCampaign: (id: string) => void;
+  fetchTrends: () => void;
+  selectTrend: (id: string) => void;
 }
+
+
 
 // ─── Default State ────────────────────────────────────────────────────────────
 
@@ -126,10 +141,21 @@ const defaults = {
   imageContext: "",
   selectedVoice: "Rachel",
   brandLogo: "",
-  primaryColor: "#0066FF",
+  primaryColor: "#6366f1",
   secondaryColor: "#00FFCD",
   archetype: "The Visionary",
+  activeStep: 1,
+  campaignId: "",
+  campaignName: "",
+  campaigns: [
+    { id: "camp-1", name: "Summer Launch 2026", status: "Active", createdAt: new Date().toISOString() },
+    { id: "camp-2", name: "AI Strategy Q2", status: "Planning", createdAt: new Date().toISOString() }
+  ],
+  trendingTopics: [],
+  selectedTrend: "",
 };
+
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ✦ ZUSTAND STORE
@@ -168,11 +194,13 @@ export const useGenerator = create<GeneratorState>()(
         return s.isGenerating || s.isGeneratingScript || s.isGeneratingPoster || s.isGeneratingVoice || s.isGeneratingVideo;
       },
 
-      setField: (field, value) => set({ [field]: value }),
+      setField: (field, value) => set((state) => ({ ...state, [field]: value })),
 
       // ── Caption ──────────────────────────────────────────────────────────────
       startGeneration: async () => {
-        const { productName, audience, platform, tone, taxonomy, storyContext, language, imageContext, brandLogo, primaryColor, secondaryColor, archetype } = get();
+        const { productName, audience, platform, tone, taxonomy, storyContext, language, imageContext, brandLogo, primaryColor, secondaryColor, archetype, selectedTrend, trendingTopics } = get();
+        const trend = trendingTopics.find(t => t.id === selectedTrend)?.title || "";
+        
         set({ isGenerating: true, captionError: null });
         try {
           const res = await fetch("/api/generate", {
@@ -191,9 +219,11 @@ export const useGenerator = create<GeneratorState>()(
               brandLogo,
               primaryColor,
               secondaryColor,
-              archetype
+              archetype,
+              trend
             }),
           });
+
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Generation failed");
           set({ generatedContent: data, isGenerating: false });
@@ -226,13 +256,24 @@ export const useGenerator = create<GeneratorState>()(
 
       // ── Poster ───────────────────────────────────────────────────────────────
       generatePoster: async () => {
-        const { productName, taxonomy, tone, platform, storyContext, imageContext, brandLogo, primaryColor, secondaryColor } = get();
+        const { productName, taxonomy, tone, platform, storyContext, imageContext, brandLogo, primaryColor, secondaryColor, generatedContent } = get();
         set({ isGeneratingPoster: true, posterError: null });
         try {
           const res = await fetch("/api/generate/poster", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ productName, taxonomy, tone, platform, storyContext, imageContext, brandLogo, primaryColor, secondaryColor }),
+            body: JSON.stringify({ 
+              productName, 
+              taxonomy, 
+              tone, 
+              platform, 
+              storyContext, 
+              imageContext, 
+              brandLogo, 
+              primaryColor, 
+              secondaryColor,
+              content: generatedContent?.caption || ""
+            }),
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Poster generation failed");
@@ -269,8 +310,11 @@ export const useGenerator = create<GeneratorState>()(
         const {
           productName, taxonomy, tone, platform, audience,
           storyContext, imageContext, language, generatedPoster,
-          brandLogo, primaryColor, secondaryColor, archetype
+          brandLogo, primaryColor, secondaryColor, archetype,
+          selectedTrend, trendingTopics
         } = get();
+        const trend = trendingTopics.find(t => t.id === selectedTrend)?.title || "";
+
 
         // Stop any previous polling
         get().stopPolling();
@@ -284,9 +328,11 @@ export const useGenerator = create<GeneratorState>()(
               productName, taxonomy, tone, platform, audience,
               storyContext, imageContext, language,
               imageUrl: generatedPoster?.url ?? "",
-              brandLogo, primaryColor, secondaryColor, archetype
+              brandLogo, primaryColor, secondaryColor, archetype,
+              trend
             }),
           });
+
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Video generation failed");
           set({
@@ -343,7 +389,36 @@ export const useGenerator = create<GeneratorState>()(
       resetPoster: () => set({ generatedPoster: null, posterError: null }),
       resetVoice: () => set({ voiceAudioUrl: null, voiceError: null }),
       resetVideo: () => set({ generatedVideo: null, videoError: null, videoTaskId: null, finalVideoUrl: null, videoProgress: 0 }),
+      setActiveStep: (step: number) => set({ activeStep: step }),
+      addCampaign: (name: string) => {
+        const id = `camp-${Math.floor(Math.random() * 10000)}`;
+        const newCampaign = { id, name, status: "Active", createdAt: new Date().toISOString() };
+        set(state => ({ 
+          campaigns: [...state.campaigns, newCampaign],
+          campaignId: id,
+          campaignName: name
+        }));
+        return id;
+      },
+      selectCampaign: (id: string) => {
+        const camp = get().campaigns.find(c => c.id === id);
+        if (camp) {
+          set({ campaignId: id, campaignName: camp.name });
+        }
+      },
+      fetchTrends: () => {
+        const mockTrends = [
+          { id: "trend-1", title: "Minimalist Workspaces", virality: 98, suggestion: "Contrast heavy tech with clean aesthetic", platform: "Instagram" },
+          { id: "trend-2", title: "AI-First Operations", virality: 94, suggestion: "Focus on efficiency over speed", platform: "LinkedIn" },
+          { id: "trend-3", title: "POV: Marketing in 2026", virality: 92, suggestion: "Use first-person narrative", platform: "TikTok" },
+          { id: "trend-4", title: "Sustainable Synthesis", virality: 88, suggestion: "Highlight ethical AI practices", platform: "Twitter" },
+        ];
+        set({ trendingTopics: mockTrends });
+      },
+      selectTrend: (id: string) => set({ selectedTrend: id }),
     }),
+
+
     {
       name: "sidaz-generator-v3",
       // ⚠ Exclude transient/large data from localStorage
@@ -362,7 +437,14 @@ export const useGenerator = create<GeneratorState>()(
         secondaryColor: state.secondaryColor,
         archetype: state.archetype,
         selectedVoice: state.selectedVoice,
+        activeStep: state.activeStep,
+        campaignId: state.campaignId,
+        campaignName: state.campaignName,
+        campaigns: state.campaigns,
+        selectedTrend: state.selectedTrend,
       }),
+
+
     }
   )
 );

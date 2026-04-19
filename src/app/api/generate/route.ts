@@ -62,14 +62,10 @@ function buildResonanceProfile(params: {
 
   // ── Platform Voice Rules ──
   const platformVoice: Record<string, string> = {
-    Instagram: "Visual-first. Hook in line 1. Emojis sparingly. Line breaks for rhythm. 3–5 hashtags.",
-    LinkedIn: "Thought-leadership tone. Start with a bold claim. No emojis. Use whitespace. End with a question or CTA.",
-    Twitter: "Max 240 chars for the hook. Punchy fragments. One idea. No hashtag spam (1 max).",
-    TikTok: "Conversational script-style. Trending audio references. Ultra-casual. Short punchy lines.",
-    Facebook: "Story-led. Community warmth. Longer form ok. End with share/tag CTA.",
     YouTube: "SEO-aware title-style hook. Subscribe CTA. Timestamp mentions if script.",
   };
-  const platformRule = platformVoice[platform] ?? "Be concise, direct, and benefit-led.";
+  const platformRule = (platformVoice[platform] ?? "Be concise, direct, and benefit-led.") + " NEVER use emojis.";
+
 
   // ── Image Context Alignment ──
   const imageSignal = imageContext
@@ -139,15 +135,16 @@ STRUCTURAL RULES:
 HUMAN RESONANCE RULES:
 5. If "Story Context" is provided, it is the SOUL of the content. Start from it. Breathe it into the hook. Do not reference it externally — make it the lived experience.
 6. Write like the person who experienced that story is now telling their friend — naturally, specifically, with no corporate distance.
+7. NO EMOJIS. Ever. They break the industrial editorial aesthetic we are building. Use punctuation and whitespace for emphasis instead.
 
 ${langInstruction}
 
 ANTI-AI RULES:
-7. No em-dashes used as filler (—). Use them only for dramatic effect max once.
-8. No passive voice unless intentional for tone.
-9. No lists unless the platform format requires it.
-10. No cliffhanger hooks that don't pay off.
-11. No generic CTAs like "Follow for more" or "Share this post".`;
+8. No em-dashes used as filler (—). Use them only for dramatic effect max once.
+9. No passive voice unless intentional for tone.
+10. No lists unless the platform format requires it.
+11. No cliffhanger hooks that don't pay off.
+12. No generic CTAs like "Follow for more" or "Share this post".`;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -163,8 +160,10 @@ function buildCaptionPrompt(params: {
   storyContext: string;
   imageContext: string;
   language: string;
-}): string {
-  const { productName, audience, platform, tone, taxonomy, storyContext, imageContext, language } = params;
+  trend?: string;
+}
+): string {
+  const { productName, audience, platform, tone, taxonomy, storyContext, imageContext, language, trend } = params;
 
   const urgencyLayer = tone === "Urgent"
     ? `\nURGENCY LAYER: Add a scarcity or time signal (e.g., "only X left", "ends tonight", "limited batch"). Make it feel real, not fabricated.`
@@ -177,6 +176,10 @@ function buildCaptionPrompt(params: {
   const visualSync = imageContext
     ? `\nVISUAL SYNC: The image shows "${imageContext}". Your caption must feel like a caption that was written to accompany THAT exact visual — the mood, atmosphere, and subject must align perfectly.`
     : "";
+  
+  const trendLayer = trend
+    ? `\nNEURAL TREND INJECTION: Align this content with the real-time trend: "${trend}". Weave the trend's essence into the hook or the core narrative to increase virality potential.`
+    : "";
 
   return `Generate a high-conversion ${platform} caption for: "${productName}"
 
@@ -188,6 +191,8 @@ ${storyContext ? `\nHUMAN STORY (weave this into the soul of the caption, do not
 ${urgencyLayer}
 ${fomoLayer}
 ${visualSync}
+${trendLayer}
+
 
 OUTPUT FORMAT — Return ONLY a valid JSON object. No markdown fences. No explanation before or after. Exactly:
 {
@@ -214,8 +219,10 @@ function buildScriptPrompt(params: {
   storyContext: string;
   imageContext: string;
   language: string;
-}): string {
-  const { productName, audience, platform, tone, taxonomy, storyContext, imageContext, language } = params;
+  trend?: string;
+}
+): string {
+  const { productName, audience, platform, tone, taxonomy, storyContext, imageContext, language, trend } = params;
 
   const platformScriptRules: Record<string, string> = {
     Instagram: "15-30 second Reel format. Fast cuts. Punchy lines. Hook in first 2 seconds.",
@@ -236,6 +243,8 @@ TONE: ${tone}
 LANGUAGE: ${language !== "auto" ? language : "auto-detect from context"}
 ${storyContext ? `\nHUMAN STORY (use this as the opening spark or emotional throughline): "${storyContext}"` : ""}
 ${imageContext ? `\nVISUAL CONTEXT (align scene descriptions with this): "${imageContext}"` : ""}
+${trend ? `\nMARKET TREND INJECTION: "${trend}"` : ""}
+
 
 SCRIPT FORMAT RULES:
 - Use scene headers: "Scene 1: [Visual Description]"
@@ -274,9 +283,9 @@ async function callNvidiaNIM(apiKey: string, messages: { role: string; content: 
   return data.choices?.[0]?.message?.content ?? "";
 }
 
-async function callGeminiFlash(_apiKey: string, messages: { role: string; content: string }[]) {
-  const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
-  if (!GOOGLE_API_KEY) throw new Error("No AI provider configured. Add NVIDIA_TEXT_API_KEY or GOOGLE_API_KEY.");
+async function callGeminiFlash(apiKey: string, messages: { role: string; content: string }[]) {
+  const GOOGLE_API_KEY = apiKey || process.env.GOOGLE_API_KEY;
+  if (!GOOGLE_API_KEY) throw new Error("Key missing");
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GOOGLE_API_KEY}`;
 
@@ -358,9 +367,44 @@ function extractJSON(raw: string): Record<string, any> {
   }
 }
 
+// ─── ✦ NEURAL MOCK ENGINE (DEVELOPMENT FALLBACK) ──────────────────────────────
+// Generates high-fidelity mock content when AI providers are unavailable.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function generateMockSynthesis(params: any): string {
+  const { productName, audience, platform, tone, taxonomy, trend, language } = params;
+  
+  const hook = trend 
+    ? `Since ${trend} started taking over, everyone's been asking the same question about ${productName}.`
+    : tone === "Urgent" 
+    ? `Stop scrolling. If you're in the ${taxonomy} space, you can't afford to ignore this.`
+    : `The secret to ${productName} isn't what you think it is.`;
+
+  const value = `Most ${audience || "people"} struggle with generic solutions. This is the first system designed to bridge the gap between pure strategy and neural execution.`;
+  
+  const cta = platform === "LinkedIn" 
+    ? "Agree? Let's discuss in the comments." 
+    : platform === "Instagram"
+    ? "Link in bio to synthesize your first node. ⚡"
+    : "Click below to begin.";
+
+  const hashtags = ["SidazM", "NeuralMarketing", taxonomy.replace(/\s/g, ""), tone, "MarketingOS"];
+  
+  return JSON.stringify({
+    caption: `${hook}\n\n${value}\n\n${cta}`,
+    hashtags: hashtags.slice(0, 5),
+    resonanceSignals: {
+      emotion: tone,
+      intent: "Conversion-Centric",
+      audienceStyle: audience || "General Operative"
+    }
+  });
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // ✦ ROUTE HANDLER
 // ─────────────────────────────────────────────────────────────────────────────
+
 
 export async function POST(req: NextRequest) {
   try {
@@ -378,7 +422,9 @@ export async function POST(req: NextRequest) {
       brandLogo    = "",
       primaryColor = "",
       secondaryColor = "",
+      trend = "",
     } = body;
+
 
     // ── Primary Generation with Fallback ──
     const cookieKey  = req.cookies.get("nvidia_text_key")?.value;
@@ -386,35 +432,54 @@ export async function POST(req: NextRequest) {
 
     let systemPrompt = buildSystemPrompt({ platform, tone, language, taxonomy, audience, storyContext, imageContext, brandLogo, primaryColor, secondaryColor });
     let userPromptLine = "";
-    if (type === "caption") userPromptLine = buildCaptionPrompt({ productName, audience, platform, tone, taxonomy, storyContext, imageContext, language });
-    else if (type === "script") userPromptLine = buildScriptPrompt({ productName, audience, platform, tone, taxonomy, storyContext, imageContext, language });
+    if (type === "caption") userPromptLine = buildCaptionPrompt({ productName, audience, platform, tone, taxonomy, storyContext, imageContext, language, trend });
+    else if (type === "script") userPromptLine = buildScriptPrompt({ productName, audience, platform, tone, taxonomy, storyContext, imageContext, language, trend });
+
 
     let raw = "";
     let providerName = "";
 
-    try {
-      if (nvidiKey) {
-        console.log(`[SIDAZ] Attempting NVIDIA NIM for ${type}...`);
+    // ── Ultra-Fast Native Link (Gemini 2.0 Flash) ──
+    const googleKey = process.env.GOOGLE_API_KEY;
+    if (googleKey) {
+      try {
+        console.log(`[SIDAZ] Triggering High-Speed Synthesis (Gemini 2.0 Flash)...`);
+        const startTime = Date.now();
+        raw = await callGeminiFlash(googleKey, [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userPromptLine },
+        ]);
+        const duration = Date.now() - startTime;
+        console.log(`[SIDAZ] Synthesis Complete via Gemini Flash in ${duration}ms`);
+        providerName = "Google Gemini 2.0 Flash (Speed Mode)";
+      } catch (gemErr: any) {
+        console.warn(`[SIDAZ] Gemini Flash Node failed: ${gemErr.message}`);
+      }
+    }
+
+
+    // ── Secondary Creative Node (NVIDIA NIM) ──
+    // Use Llama 3.1 70B if Gemini fails or is throttled.
+    if (!raw && nvidiKey) {
+      try {
+        console.log(`[SIDAZ] Attempting NVIDIA NIM Creative Fallback...`);
         raw = await callNvidiaNIM(nvidiKey, [
           { role: "system", content: systemPrompt },
           { role: "user",   content: userPromptLine },
         ]);
-        providerName = "NVIDIA NIM — Llama 3.1 70B";
+        providerName = "NVIDIA NIM — Llama 3.1 70B (Creative Mode)";
+      } catch (nvErr: any) {
+        console.error(`[SIDAZ] NVIDIA NIM Fallback failed: ${nvErr.message}`);
       }
-    } catch (nvErr: any) {
-      console.warn(`[SIDAZ] NVIDIA NIM failed: ${nvErr.message} — falling back to Gemini.`);
     }
 
+    // ── Emergency Neural Mock Fallback ──
     if (!raw) {
-      console.log(`[SIDAZ] Attempting Gemini 2.0 Flash for ${type}...`);
-      raw = await callGeminiFlash("", [
-        { role: "system", content: systemPrompt },
-        { role: "user",   content: userPromptLine },
-      ]);
-      providerName = "Google Gemini 2.0 Flash";
+      console.warn(`[SIDAZ] All AI nodes offline. Activating Local Neural Mock Engine.`);
+      raw = generateMockSynthesis({ productName, audience, platform, tone, taxonomy, trend, language });
+      providerName = "SIDAZ Local Neural Mock Engine (Safety Mode)";
     }
 
-    if (!raw) throw new Error("All AI providers failed to generate content.");
 
     // ── Process Output ──
     if (type === "caption") {

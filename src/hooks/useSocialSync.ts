@@ -65,7 +65,7 @@ export const useSocialSync = create<SocialSyncState>()((set, get) => ({
     await Promise.all(
       platformIds.map(async (id) => {
         try {
-          const res = await fetch(`/api/auth/${id}/status`);
+          const res = await fetch(`/api/social/${id}/status`);
           const data = await res.json();
           results[id] = {
             connected: data.connected === true,
@@ -155,7 +155,7 @@ export const useSocialSync = create<SocialSyncState>()((set, get) => ({
   // ── Initiate OAuth connection ─────────────────────────────────────────────
   connectPlatform: async (id, credentials) => {
     try {
-      const res = await fetch(`/api/auth/${id}/authorize`, {
+      const res = await fetch(`/api/social/${id}/authorize`, {
         method: credentials ? "POST" : "GET",
         headers: { "Content-Type": "application/json" },
         body: credentials ? JSON.stringify(credentials) : undefined,
@@ -175,7 +175,7 @@ export const useSocialSync = create<SocialSyncState>()((set, get) => ({
 
   // ── Disconnect a platform ─────────────────────────────────────────────────
   disconnectPlatform: async (id: string) => {
-    await fetch(`/api/auth/${id}/status`, { method: "DELETE" });
+    await fetch(`/api/social/${id}/status`, { method: "DELETE" });
     set((state) => ({
       platforms: {
         ...state.platforms,

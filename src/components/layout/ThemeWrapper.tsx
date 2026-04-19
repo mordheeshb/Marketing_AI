@@ -1,27 +1,21 @@
 "use client";
 
-import React from "react";
-import { usePathname } from "next/navigation";
+import React, { useEffect } from "react";
+import { useGenerator } from "@/hooks/useGenerator";
 
 export function ThemeWrapper({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  
-  // Define themes based on current route context
-  let themeClass = ""; 
-  
-  // The 'Charcoal Executive' is the default theme (no class needed, uses root vars).
-  if (pathname?.startsWith("/create")) {
-    themeClass = "theme-indigo";
-  } else if (pathname?.startsWith("/analytics")) {
-    themeClass = "theme-indigo";
-  } else if (pathname?.startsWith("/settings")) {
-    themeClass = "theme-obsidian";
-  }
-  // Posts maintains Charcoal but we could apply a specialized class here if needed.
+  const { primaryColor, secondaryColor } = useGenerator();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (primaryColor) root.style.setProperty("--brand", primaryColor);
+    if (secondaryColor) root.style.setProperty("--success", secondaryColor);
+  }, [primaryColor, secondaryColor]);
 
   return (
-    <div className={`${themeClass} min-h-screen bg-[var(--background)] text-[var(--foreground)] transition-colors duration-500`}>
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] transition-colors duration-200">
       {children}
     </div>
   );
 }
+

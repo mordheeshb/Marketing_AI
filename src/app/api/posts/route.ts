@@ -7,7 +7,8 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { title, platform, content, imageUrl, status, scheduledDate } = body;
+    const { title, platform, content, imageUrl, status, scheduledDate, campaignId } = body;
+
 
     if (!title || !platform) {
       return NextResponse.json({ error: "Title and Platform are required." }, { status: 400 });
@@ -23,9 +24,11 @@ export async function POST(req: NextRequest) {
       platform,
       content,
       imageUrl,
+      campaignId: campaignId || null,
       status: status || "Published",
       date: scheduledDate || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       syncedAt: new Date().toISOString(),
+
     };
 
     // Note: Since this is a serverless function, we can't save to a global variable.
