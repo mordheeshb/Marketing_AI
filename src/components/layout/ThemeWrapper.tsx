@@ -4,13 +4,15 @@ import React, { useEffect } from "react";
 import { useGenerator } from "@/hooks/useGenerator";
 
 export function ThemeWrapper({ children }: { children: React.ReactNode }) {
-  const { primaryColor, secondaryColor } = useGenerator();
+  const { projects, activeProjectId } = useGenerator();
+  const activeProject = projects.find(p => p.id === activeProjectId) || projects[0];
 
   useEffect(() => {
     const root = document.documentElement;
-    if (primaryColor) root.style.setProperty("--brand", primaryColor);
-    if (secondaryColor) root.style.setProperty("--success", secondaryColor);
-  }, [primaryColor, secondaryColor]);
+    if (activeProject?.color) {
+      root.style.setProperty("--primary", activeProject.color);
+    }
+  }, [activeProject]);
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] transition-colors duration-200">

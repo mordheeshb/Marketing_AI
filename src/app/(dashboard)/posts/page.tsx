@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useGenerator } from "@/hooks/useGenerator";
 
 interface LocalPost {
   id: number;
@@ -11,11 +12,15 @@ interface LocalPost {
   date: string;
   imageUrl?: string;
   content: string;
+  projectId?: string;
 }
 
 export default function PostsPage() {
+  const { activeProjectId, projects } = useGenerator();
   const [searchQuery, setSearchQuery] = useState("");
   const [localPosts, setLocalPosts] = useState<LocalPost[]>([]);
+
+  const activeProject = projects.find(p => p.id === activeProjectId);
 
   useEffect(() => {
     const saved = localStorage.getItem("sidaz_local_posts");
@@ -24,24 +29,30 @@ export default function PostsPage() {
     }
   }, []);
 
-  const filtered = localPosts.filter(
-    (p) =>
-      p.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.platform?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filtered = localPosts.filter((p) => {
+    const matchesWorkspace = !activeProjectId || p.projectId === activeProjectId;
+    const matchesSearch = p.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          p.platform?.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesWorkspace && matchesSearch;
+  });
 
   return (
     <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-10 space-y-12 animate-in fade-in duration-500">
       
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-zinc-800 relative">
-        <div className="space-y-2">
-          <h1 className="text-4xl font-black text-white m-0 uppercase tracking-tighter">Campaign Archives</h1>
-          <p className="text-sm text-zinc-500 font-medium uppercase tracking-[0.2em]">Historical database of synchronized narrative nodes.</p>
+        <div className="space-y-3">
+          <h1 className="text-4xl font-black text-white m-0 uppercase tracking-tighter flex items-center gap-4">
+            Campaign Archives
+            <span className="text-[10px] font-black px-3 py-1 bg-[#DFFF00]/10 border border-[#DFFF00]/20 rounded-full tracking-[0.2em] text-[#DFFF00] whitespace-nowrap">
+              Workspace: {activeProject?.name || "Global"}
+            </span>
+          </h1>
+          <p className="text-sm text-[#555555] font-medium uppercase tracking-[0.2em]">Historical database of synchronized narrative nodes.</p>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/create">
-            <button className="btn-primary h-11 px-8 text-[10px] font-black uppercase tracking-widest">
+            <button className="h-11 px-8 rounded-xl bg-primary text-black font-black uppercase tracking-widest text-[10px] shadow-[0_0_20px_rgba(223,255,0,0.2)] hover:scale-105 transition-all">
               Initialize Deployment
             </button>
           </Link>

@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  /* High-Performance "Neural Indigo" Palette */
-  --background: #020617; /* Deepest Midnight Navy */
-  --surface: #0f172a;    /* Slate 900 - Primary Surface */
-  --surface-hover: #1e293b; 
-  --foreground: #f8fafc; /* Slate 50 */
-  
-  --primary: #6366f1; /* Electric Indigo - Intelligence Accent */
-  --primary-foreground: #ffffff;
-  
-  --brand: #818cf8; /* Softer Indigo for secondary branding */
-  --success: #10b981; 
-  
-  --muted: #64748b; /* Slate 500 */
-  --muted-foreground: #94a3b8; /* Slate 400 */
-  
-  --border: #1e293b; /* Slate 800 subtle border */
-  --border-strong: #334155; /* Slate 700 strong border */
-  
-  --radius: 10px; /* Modern slightly rounded corners */
+  /* ─── Hazard-Command Palette ─────────────────────────────────── */
+  --background: #050505;    /* Absolute Black */
+  --surface: #121212;       /* Onyx — Primary Surface */
+  --surface-hover: #1a1a1a; /* Onyx Hover */
+  --surface-strong: #222222;/* Elevated Surface */
+  --foreground: #ffffff;    /* High-Contrast White */
+
+  --primary: #DFFF00;            /* Electric Lime — Energy Source */
+  --primary-rgb: 223, 255, 0;
+  --primary-dark: #b8d400;       /* Pressed/Hover Lime */
+  --primary-foreground: #050505; /* Black text on lime */
+
+  --brand: #c8eb00;              /* Slightly muted lime for secondary */
+  --success: #DFFF00;            /* Lime for success states too */
+
+  --muted: #555555;
+  --muted-foreground: #888888;
+
+  --border: #1f1f1f;        /* Near-black subtle border */
+  --border-strong: #2e2e2e; /* Slightly visible border */
+
+  --radius: 10px;
   --font-sans: "Inter", ui-sans-serif, system-ui;
-  --font-display: "Outfit", var(--font-sans); 
+  --font-display: "Outfit", var(--font-sans);
 }
 
 @theme {
@@ -31,17 +34,16 @@
   --color-success: var(--success);
   --color-background-app: var(--background);
   --color-border-custom: var(--border);
-  
   --radius-custom: var(--radius);
 }
 
 @layer base {
   body {
-    @apply bg-[#020617] text-[#f8fafc] antialiased min-h-screen relative overflow-x-hidden;
+    @apply bg-[#050505] text-white antialiased min-h-screen relative overflow-x-hidden;
     font-family: var(--font-sans), sans-serif;
     letter-spacing: -0.01em;
   }
-  
+
   h1, h2, h3, h4 {
     @apply font-bold text-white tracking-tighter uppercase;
     font-family: var(--font-display);
@@ -51,69 +53,74 @@
   h2 { @apply text-2xl mb-4 tracking-[-0.03em]; }
   h3 { @apply text-lg mb-2 tracking-[-0.02em]; }
 
-  p { @apply mb-4 text-[#94a3b8] leading-relaxed font-medium; }
+  p { @apply mb-4 text-[#888888] leading-relaxed font-medium; }
 }
 
 @layer components {
-  /* Neural Component Architecture */
+  /* ─── Industrial Cards ──────────────────────────────────────── */
   .industrial-card {
-    @apply bg-[#0f172a]/40 backdrop-blur-xl border border-[#1e293b] rounded-[var(--radius)] p-8 transition-all duration-300 relative overflow-hidden;
+    @apply bg-[#121212] border border-[#1f1f1f] rounded-[var(--radius)] p-8 transition-all duration-300 relative overflow-hidden;
   }
 
   .industrial-card:hover {
-    @apply border-[#6366f1]/30 bg-[#0f172a]/60 shadow-[0_0_50px_-12px_rgba(99,102,241,0.15)];
+    @apply border-[#DFFF00]/25 bg-[#161616] shadow-[0_0_40px_-12px_rgba(223,255,0,0.12)];
   }
 
+  /* ─── Buttons ───────────────────────────────────────────────── */
   .btn-primary {
-    @apply inline-flex items-center justify-center bg-[#6366f1] text-white px-6 h-11 rounded-[var(--radius)] font-black text-[11px] uppercase tracking-[0.2em] transition-all duration-300 hover:bg-[#4f46e5] hover:shadow-[0_0_20px_rgba(99,102,241,0.4)] active:scale-[0.98] disabled:opacity-20 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center bg-[#DFFF00] text-[#050505] px-6 h-11 rounded-[var(--radius)] font-black text-[11px] uppercase tracking-[0.2em] transition-all duration-200 hover:bg-[#c8eb00] hover:shadow-[0_0_24px_rgba(223,255,0,0.4)] active:scale-[0.97] disabled:opacity-20 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center bg-transparent text-white px-6 h-11 rounded-[var(--radius)] font-black text-[11px] uppercase tracking-[0.2em] border border-[#1e293b] transition-all duration-300 hover:bg-[#1e293b] hover:border-[#334155] active:scale-[0.98];
+    @apply inline-flex items-center justify-center bg-transparent text-white px-6 h-11 rounded-[var(--radius)] font-black text-[11px] uppercase tracking-[0.2em] border border-[#2e2e2e] transition-all duration-200 hover:bg-[#1a1a1a] hover:border-[#3a3a3a] active:scale-[0.97];
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center bg-transparent text-slate-500 px-6 h-11 rounded-[var(--radius)] font-black text-[11px] uppercase tracking-[0.2em] transition-all duration-300 hover:bg-slate-900/50 hover:text-white active:scale-[0.98];
+    @apply inline-flex items-center justify-center bg-transparent text-[#555555] px-6 h-11 rounded-[var(--radius)] font-black text-[11px] uppercase tracking-[0.2em] transition-all duration-200 hover:bg-[#1a1a1a] hover:text-white active:scale-[0.97];
   }
 
+  /* ─── Inputs ────────────────────────────────────────────────── */
   .input-field {
-    @apply w-full bg-[#020617] border border-[#1e293b] rounded-[var(--radius)] h-12 px-5 text-sm font-medium text-white placeholder:text-slate-600 outline-none focus:border-[#6366f1]/50 hover:border-[#334155] transition-all;
+    @apply w-full bg-[#050505] border border-[#1f1f1f] rounded-[var(--radius)] h-12 px-5 text-sm font-medium text-white placeholder:text-[#3a3a3a] outline-none focus:border-[#DFFF00]/50 hover:border-[#2e2e2e] transition-all;
   }
 
+  /* ─── Sidebar ───────────────────────────────────────────────── */
   .sidebar-link {
-    @apply flex items-center gap-3 px-5 py-3 rounded-xl text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 transition-all hover:text-white hover:bg-[#6366f1]/5;
+    @apply flex items-center gap-3 px-5 py-3 rounded-xl text-[11px] font-black uppercase tracking-[0.2em] text-[#555555] transition-all hover:text-white hover:bg-[#DFFF00]/5;
   }
 
   .sidebar-link-active {
-    @apply text-white bg-[#6366f1]/10 border border-[#6366f1]/20 shadow-[inset_0_0_10px_rgba(99,102,241,0.1)];
+    @apply text-white bg-[#DFFF00]/10 border border-[#DFFF00]/20 shadow-[inset_0_0_10px_rgba(223,255,0,0.06)];
   }
 
-  /* Status Indicators */
+  /* ─── Status Badges ─────────────────────────────────────────── */
   .badge {
-    @apply text-[9px] font-black uppercase tracking-[0.2em] px-2.5 py-1 rounded-md border bg-slate-950/40;
+    @apply text-[9px] font-black uppercase tracking-[0.2em] px-2.5 py-1 rounded-md border bg-[#050505];
   }
 }
 
-
-
-/* Scrollbar refinement */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  @apply bg-transparent;
-}
+/* ─── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  @apply bg-zinc-800 rounded-full hover:bg-zinc-700 transition-colors;
+  background: #2e2e2e;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+/* ─── Layout Utilities ──────────────────────────────────────────── */
+.custom-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.custom-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
 
-/* Layout Utilities */
 .dashboard-grid {
   @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
 }
 
 .section-label {
-  @apply text-[10px] font-black text-zinc-500 uppercase tracking-[0.2em] mb-4 block;
+  @apply text-[10px] font-black text-[#555555] uppercase tracking-[0.2em] mb-4 block;
 }
-

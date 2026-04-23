@@ -16,8 +16,8 @@ export const Navbar = ({ isSidebarOpen = true }: { isSidebarOpen?: boolean }) =>
 
   return (
     <header 
-      className={`fixed top-0 right-0 h-20 z-40 px-6 flex items-center justify-between transition-all duration-300 ease-in-out border-b border-slate-800/60 bg-[#0f172a]/80 backdrop-blur-xl ${
-        isScrolled ? "bg-[#0f172a]" : ""
+      className={`fixed top-0 right-0 h-20 z-40 px-6 flex items-center justify-between transition-all duration-300 ease-in-out border-b border-[#1f1f1f] bg-[#050505]/90 backdrop-blur-xl ${
+        isScrolled ? "bg-[#050505]" : ""
       } ${isSidebarOpen ? "left-64" : "left-20"}`}
     >
       <div className="flex items-center gap-2 group cursor-default">

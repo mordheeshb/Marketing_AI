@@ -88,10 +88,10 @@ export default function Dashboard() {
     <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-10 space-y-12 animate-in fade-in duration-500">
       
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-slate-800 relative">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-[#1f1f1f] relative">
         <div className="space-y-2">
           <h1 className="text-4xl font-black text-white m-0 uppercase tracking-tighter">Operational Console</h1>
-          <p className="text-sm text-slate-500 font-medium uppercase tracking-[0.2em]">System Status: Optimization Phase Active</p>
+          <p className="text-sm text-[#555555] font-medium uppercase tracking-[0.2em]">System Status: Optimization Phase Active</p>
         </div>
         <div className="flex items-center gap-4">
            <button onClick={fetchAllMetrics} className="btn-secondary h-11 px-6 text-[10px] font-black uppercase tracking-widest">
@@ -112,7 +112,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <span className="section-label !mb-0">{stat.label}</span>
               <span className={`badge ${
-                stat.status === "Verified" ? "bg-white text-black border-white" : "text-slate-600 border-slate-800"
+                stat.status === "Verified" ? "bg-[#DFFF00] text-[#050505] border-[#DFFF00]" : "text-[#555555] border-[#2e2e2e]"
               }`}>
                 {stat.status}
               </span>
@@ -121,10 +121,10 @@ export default function Dashboard() {
               <span className={`text-4xl font-black text-white tracking-tighter ${isLoading ? "animate-pulse opacity-20" : ""}`}>
                 {stat.value}
               </span>
-              <span className="text-xs font-bold text-slate-500">{stat.trend}</span>
+              <span className="text-xs font-bold text-[#555555]">{stat.trend}</span>
             </div>
-            <div className="h-1 bg-slate-900 rounded-full overflow-hidden">
-               <div className="h-full bg-[#6366f1] rounded-full shadow-[0_0_10px_rgba(99,102,241,0.5)]" style={{ width: '64%' }} />
+            <div className="h-1 bg-[#1a1a1a] rounded-full overflow-hidden">
+               <div className="h-full bg-[#DFFF00] rounded-full shadow-[0_0_10px_rgba(223,255,0,0.4)]" style={{ width: '64%' }} />
             </div>
           </div>
         ))}
@@ -140,19 +140,19 @@ export default function Dashboard() {
         <div className="lg:col-span-8 space-y-6">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white">Active Connections</h2>
-            <Link href="/settings" className="text-[10px] font-black uppercase tracking-widest text-slate-600 hover:text-white transition-colors border-b border-slate-800 pb-1">Configure nodes</Link>
+            <Link href="/settings" className="text-[10px] font-black uppercase tracking-widest text-[#555555] hover:text-white transition-colors border-b border-[#2e2e2e] pb-1">Configure nodes</Link>
           </div>
           
-          <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-xl overflow-hidden divide-y divide-slate-800/50 shadow-2xl shadow-black/50">
+          <div className="bg-[#0d0d0d] border border-[#1f1f1f] rounded-xl overflow-hidden divide-y divide-[#1f1f1f] shadow-2xl shadow-black/50">
             {Object.entries(platformData).map(([id, data]) => (
-              <div key={id} className="flex items-center justify-between p-6 group hover:bg-[#6366f1]/5 transition-colors">
+              <div key={id} className="flex items-center justify-between p-6 group hover:bg-[#DFFF00]/5 transition-colors">
                 <div className="flex items-center gap-5">
-                  <div className="w-12 h-12 bg-slate-900 border border-slate-800 rounded-lg flex items-center justify-center text-xs font-black text-slate-600 uppercase group-hover:border-[#6366f1]/30 transition-colors">
+                  <div className="w-12 h-12 bg-[#121212] border border-[#1f1f1f] rounded-lg flex items-center justify-center text-xs font-black text-[#555555] uppercase group-hover:border-[#DFFF00]/30 transition-colors">
                     {id.substring(0, 3)}
                   </div>
                   <div>
                     <h4 className="text-sm font-black text-white uppercase tracking-tight">{id} Protocol</h4>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">{data.username || "Connection offline"}</p>
+                    <p className="text-[10px] text-[#555555] font-bold uppercase tracking-widest mt-1">{data.username || "Connection offline"}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-12">
@@ -161,7 +161,7 @@ export default function Dashboard() {
                     <p className="text-[9px] text-slate-600 font-black uppercase tracking-widest mt-1.5">Followers</p>
                   </div>
                   <div className={`badge ${
-                    (data.syncedAt && !data.isSimulated) ? "bg-white text-black border-white" : "text-slate-700 border-slate-900"
+                    (data.syncedAt && !data.isSimulated) ? "bg-[#DFFF00] text-[#050505] border-[#DFFF00]" : "text-[#333333] border-[#1a1a1a]"
                   }`}>
                     {(data.syncedAt && !data.isSimulated) ? "Verified" : "Offline"}
                   </div>
@@ -170,7 +170,7 @@ export default function Dashboard() {
             ))}
             {Object.keys(platformData).length === 0 && (
               <div className="py-24 text-center">
-                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-800">No active nodes detected in current sequence.</p>
+                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#2e2e2e]">No active nodes detected in current sequence.</p>
               </div>
             )}
           </div>
@@ -191,19 +191,19 @@ export default function Dashboard() {
                   <div key={i} className="flex-1 group/bar relative">
                     <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-black text-[9px] font-black px-2 py-0.5 rounded opacity-0 group-hover/bar:opacity-100 transition-all scale-90 group-hover/bar:scale-100 whitespace-nowrap">{h}%</div>
                     <div 
-                      className="w-full bg-slate-900 group-hover/bar:bg-[#6366f1] rounded-t-sm transition-all shadow-[0_0_15px_rgba(99,102,241,0)] group-hover/bar:shadow-[0_0_15px_rgba(99,102,241,0.3)]" 
+                      className="w-full bg-[#1a1a1a] group-hover/bar:bg-[#DFFF00] rounded-t-sm transition-all shadow-[0_0_15px_rgba(223,255,0,0)] group-hover/bar:shadow-[0_0_15px_rgba(223,255,0,0.3)]" 
                       style={{ height: `${h}%` }}
                     />
                   </div>
                 ))}
               </div>
 
-              <div className="pt-8 border-t border-slate-800 flex items-center justify-between">
-                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Confidence: 98.4%</span>
+              <div className="pt-8 border-t border-[#1f1f1f] flex items-center justify-between">
+                <span className="text-[9px] font-black text-[#555555] uppercase tracking-widest">Confidence: 98.4%</span>
                 <div className="flex gap-1">
-                   <div className="w-1 h-1 bg-slate-800 rounded-full" />
-                   <div className="w-1 h-1 bg-slate-800 rounded-full" />
-                   <div className="w-1 h-1 bg-[#6366f1] rounded-full" />
+                   <div className="w-1 h-1 bg-[#1f1f1f] rounded-full" />
+                   <div className="w-1 h-1 bg-[#1f1f1f] rounded-full" />
+                   <div className="w-1 h-1 bg-[#DFFF00] rounded-full" />
                 </div>
               </div>
             </div>
